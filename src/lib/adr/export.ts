@@ -1,0 +1,84 @@
+import type { AdrCase } from "./types";
+import { countBy, derive, flatRows } from "./derive";
+
+const FOOTER = "ADR Insight | Pharm.D Research Project | Educational and Research Use Only";
+
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const stamp = () => new Date().toISOString().slice(0, 10);
+
+export function exportCsv(cases: AdrCase[], prefix = "adr-insight") {
+  const rows = flatRows(cases);
+  if (!rows.length) return;
+  const headers = Object.keys(rows[0]);
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [headers.map(esc).join(","), ...rows.map((r) => headers.map((h) => esc((r as Record<string, unknown>)[h])).join(","))].join("\n");
+  download(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), `${prefix}-cases-${stamp()}.csv`);
+}
+
+export async function exportXlsx(cases: AdrCase[], prefix = "adr-insight") {
+  const XLSX = await import("xlsx");
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(flatRows(cases)), "Cases");
+  const summary = [
+    ...countBy(cases, (c) => derive(c).who).map((r) => ({ Scale: "WHO-UMC", Category: r.name, Count: r.value })),
+    ...countBy(cases, (c) => derive(c).naranjo).map((r) => ({ Scale: "Naranjo", Category: r.name, Count: r.value })),
+    ...countBy(cases, (c) => derive(c).severity).map((r) => ({ Scale: "Hartwig–Siegel", Category: r.name, Count: r.value })),
+    ...countBy(cases, (c) => derive(c).preventability).map((r) => ({ Scale: "Schumock–Thornton", Category: r.name, Count: r.value })),
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "Summary");
+  XLSX.writeFile(wb, `${prefix}-cases-${stamp()}.xlsx`);
+}
+
+export async function exportPdf(cases: AdrCase[], opts: { title: string; demo: boolean; period: string }) {
+  const { jsPDF } = await import("jspdf");
+  const autoTable = (await import("jspdf-autotable")).default;
+  const doc = new jsPDF({ orientation: "landscape" });
+  doc.setFontSize(16);
+  doc.text(opts.title, 14, 16);
+  doc.setFontSize(9);
+  doc.text(`Generated ${new Date().toLocaleString()} · Period: ${opts.period} · Cases: ${cases.length}`, 14, 22);
+  if (opts.demo) {
+    doc.setTextColor(200, 40, 40);
+    doc.text("DEMO DATA — fictional records for training only. Not real patients.", 14, 27);
+    doc.setTextColor(0, 0, 0);
+  }
+  doc.text("Descriptive counts only. Interpretation requires qualified clinical review.", 14, 32);
+
+  const sections: [string, { name: string; value: number }[]][] = [
+    ["WHO-UMC causality", countBy(cases, (c) => derive(c).who)],
+    ["Naranjo", countBy(cases, (c) => derive(c).naranjo)],
+    ["Severity (Hartwig–Siegel)", countBy(cases, (c) => derive(c).severity)],
+    ["Preventability (Schumock–Thornton)", countBy(cases, (c) => derive(c).preventability)],
+    ["Outcome", countBy(cases, (c) => c.outcome)],
+    ["System organ class", countBy(cases, (c) => c.soc)],
+  ];
+  const body = sections.flatMap(([s, rows]) =>
+    rows.length ? rows.map((r, i) => [i === 0 ? s : "", r.name, r.value, `${((r.value / cases.length) * 100).toFixed(1)}%`]) : [[s, "Not assessed", "-", "-"]],
+  );
+  autoTable(doc, { startY: 36, head: [["Measure", "Category", "n", "%"]], body, styles: { fontSize: 8 }, headStyles: { fillColor: [42, 118, 190] } });
+
+  const rows = flatRows(cases);
+  doc.addPage();
+  autoTable(doc, {
+    startY: 14,
+    head: [["Case", "Patient code", "Age", "Sex", "Reaction", "Drugs", "Serious", "WHO-UMC", "Naranjo", "Severity", "Preventability"]],
+    body: rows.map((r) => [r["Case No"], r["Patient code"], r["Age group"], r.Sex, r.Reaction, r["Suspected drugs"], r.Serious, r["WHO-UMC"], r.Naranjo, r.Severity, r.Preventability]),
+    styles: { fontSize: 7 },
+    headStyles: { fillColor: [42, 118, 190] },
+  });
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.text(`${FOOTER} · Page ${i}/${pages}`, 14, doc.internal.pageSize.getHeight() - 6);
+  }
+  doc.save(`adr-insight-report-${stamp()}.pdf`);
+}
