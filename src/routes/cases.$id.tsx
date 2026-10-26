@@ -1,0 +1,91 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, FileDown, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { adrStore, useAdr } from "@/lib/adr/store";
+import { derive } from "@/lib/adr/derive";
+import { exportPdf } from "@/lib/adr/export";
+import { Card, Empty, Pill, toneFor } from "@/components/adr/ui";
+import { Worksheets } from "@/components/adr/Worksheets";
+
+export const Route = createFileRoute("/cases/$id")({
+  head: () => ({
+    meta: [
+      { title: "ADR case — ADR Insight" },
+      { name: "description", content: "ADR case details and causality, severity and preventability worksheets." },
+      { property: "og:title", content: "ADR case — ADR Insight" },
+      { property: "og:description", content: "ADR case details and assessment worksheets." },
+    ],
+  }),
+  component: CaseDetail,
+});
+
+function Row({ k, v }: { k: string; v: React.ReactNode }) {
+  return <div className="flex justify-between gap-3 border-b py-1.5 text-sm last:border-0"><span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{v || "—"}</span></div>;
+}
+
+function CaseDetail() {
+  const { id } = Route.useParams();
+  const { cases, ready, workspace } = useAdr();
+  const navigate = useNavigate();
+  if (!ready) return null;
+  const c = cases.find((x) => x.id === id);
+  if (!c) return <Empty>Case not found in the current workspace. <Link to="/cases" className="text-primary">Back to cases</Link></Empty>;
+  const d = derive(c);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <Link to="/cases" className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-primary"><ArrowLeft className="h-3.5 w-3.5" /> Cases</Link>
+          <h1 className="text-xl font-bold sm:text-2xl">{c.caseNumber}</h1>
+          <p className="text-sm text-muted-foreground">{c.reaction}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-ghost" onClick={() => exportPdf([c], { title: `ADR Case Report — ${c.caseNumber}`, demo: workspace === "demo", period: c.reportDate })}><FileDown className="h-4 w-4" /> PDF</button>
+          <Link to="/cases/$id/edit" params={{ id: c.id }} className="btn btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>
+          <button className="btn btn-danger" onClick={() => {
+            if (!confirm(`Delete ${c.caseNumber}? This cannot be undone.`)) return;
+            adrStore.remove(c.id); toast("Case deleted"); navigate({ to: "/cases" });
+          }}><Trash2 className="h-4 w-4" /> Delete</button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {c.serious ? <Pill tone="danger">Serious</Pill> : <Pill>Non-serious</Pill>}
+        <Pill tone={toneFor(d.who)}>WHO-UMC: {d.who ?? "pending"}</Pill>
+        <Pill tone={toneFor(d.naranjo)}>Naranjo: {d.naranjo ? `${d.naranjo} (${d.naranjoScore})` : "pending"}</Pill>
+        <Pill tone={toneFor(d.severity)}>Severity: {d.severity ? `${d.severity} (L${d.hartwigLevel})` : "pending"}</Pill>
+        <Pill tone={toneFor(d.preventability)}>{d.preventability ?? "Preventability pending"}</Pill>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="space-y-4">
+          <Card title="Patient (anonymized)">
+            <Row k="Patient code" v={<span className="font-mono">{c.patientCode}</span>} />
+            <Row k="Age group" v={c.ageGroup} /><Row k="Sex" v={c.sex} />
+            <Row k="Setting" v={c.setting} /><Row k="Department" v={c.department} />
+          </Card>
+          <Card title="Reaction">
+            <Row k="System organ class" v={c.soc} /><Row k="Onset" v={c.onsetDate} />
+            <Row k="Reported" v={c.reportDate} /><Row k="Outcome" v={c.outcome} />
+            {c.notes && <p className="mt-2 rounded-lg bg-secondary/60 p-2 text-xs">{c.notes}</p>}
+          </Card>
+          <Card title={`Suspected drugs (${c.drugs.length})`}>
+            <ul className="space-y-2">
+              {c.drugs.map((x) => (
+                <li key={x.id} className="rounded-lg bg-secondary/50 p-2 text-xs">
+                  <p className="text-sm font-semibold">{x.name} <span className="font-normal text-muted-foreground">{x.dose} {x.route} {x.frequency}</span></p>
+                  <p>{x.indication}</p>
+                  <p className="text-muted-foreground">{x.startDate || "?"} → {x.stopDate || "ongoing"} · {x.action}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+        <Card title="Assessment worksheets" className="lg:col-span-2">
+          <Worksheets key={c.id} c={c} />
+        </Card>
+      </div>
+    </div>
+  );
+}

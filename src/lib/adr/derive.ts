@@ -1,0 +1,108 @@
+import type { AdrCase } from "./types";
+import {
+  hartwigLevel,
+  hartwigSeverity,
+  naranjoCategory,
+  naranjoScore,
+  schumockCategory,
+  whoUmcCategory,
+} from "./assessments";
+
+export interface Derived {
+  naranjoScore?: number;
+  naranjo?: string;
+  who?: string;
+  hartwigLevel?: number;
+  severity?: string;
+  preventability?: string;
+  assessedCount: number; // of 4 scales
+}
+
+export function derive(c: AdrCase): Derived {
+  const a = c.assessments;
+  const d: Derived = { assessedCount: 0 };
+  if (a.naranjo) {
+    d.naranjoScore = naranjoScore(a.naranjo);
+    d.naranjo = naranjoCategory(d.naranjoScore);
+    d.assessedCount++;
+  }
+  if (a.who) {
+    d.who = whoUmcCategory(a.who);
+    d.assessedCount++;
+  }
+  if (a.hartwig) {
+    d.hartwigLevel = hartwigLevel(a.hartwig);
+    d.severity = hartwigSeverity(d.hartwigLevel);
+    d.assessedCount++;
+  }
+  if (a.schumock) {
+    d.preventability = schumockCategory(a.schumock);
+    d.assessedCount++;
+  }
+  return d;
+}
+
+export function status(c: AdrCase) {
+  const n = derive(c).assessedCount;
+  return n === 0 ? "Pending" : n < 4 ? "Partial" : "Assessed";
+}
+
+export function countBy<T>(items: T[], key: (t: T) => string | undefined) {
+  const m = new Map<string, number>();
+  for (const it of items) {
+    const k = key(it);
+    if (!k) continue;
+    m.set(k, (m.get(k) ?? 0) + 1);
+  }
+  return [...m.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+}
+
+export function monthlyTrend(cases: AdrCase[], months = 12) {
+  const now = new Date();
+  const buckets: { key: string; label: string; total: number; serious: number }[] = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    buckets.push({
+      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+      label: d.toLocaleString("en", { month: "short" }),
+      total: 0,
+      serious: 0,
+    });
+  }
+  for (const c of cases) {
+    const b = buckets.find((x) => x.key === c.reportDate.slice(0, 7));
+    if (b) {
+      b.total++;
+      if (c.serious) b.serious++;
+    }
+  }
+  return buckets;
+}
+
+export function flatRows(cases: AdrCase[]) {
+  return cases.map((c) => {
+    const d = derive(c);
+    return {
+      "Case No": c.caseNumber,
+      "Patient code": c.patientCode,
+      "Age group": c.ageGroup,
+      Sex: c.sex,
+      Setting: c.setting,
+      Department: c.department,
+      "Report date": c.reportDate,
+      "Onset date": c.onsetDate,
+      Reaction: c.reaction,
+      SOC: c.soc,
+      Serious: c.serious ? "Yes" : "No",
+      Outcome: c.outcome,
+      "Suspected drugs": c.drugs.map((x) => `${x.name} ${x.dose} ${x.route}`.trim()).join("; "),
+      "WHO-UMC": d.who ?? "",
+      "Naranjo score": d.naranjoScore ?? "",
+      Naranjo: d.naranjo ?? "",
+      "Hartwig level": d.hartwigLevel ?? "",
+      Severity: d.severity ?? "",
+      Preventability: d.preventability ?? "",
+      Status: status(c),
+    };
+  });
+}

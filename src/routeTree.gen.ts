@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssessmentsRouteImport } from './routes/assessments'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as CasesIndexRouteImport } from './routes/cases.index'
+import { Route as CasesIdRouteImport } from './routes/cases.$id'
+import { Route as CasesNewRouteImport } from './routes/cases.new'
+import { Route as CasesIdEditRouteImport } from './routes/cases.$id_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssessmentsRoute = AssessmentsRouteImport.update({
+  id: '/assessments',
+  path: '/assessments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesIndexRoute = CasesIndexRouteImport.update({
+  id: '/cases/',
+  path: '/cases/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesIdRoute = CasesIdRouteImport.update({
+  id: '/cases/$id',
+  path: '/cases/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesNewRoute = CasesNewRouteImport.update({
+  id: '/cases/new',
+  path: '/cases/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesIdEditRoute = CasesIdEditRouteImport.update({
+  id: '/cases/$id_/edit',
+  path: '/cases/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
+  '/privacy': typeof PrivacyRoute
+  '/reports': typeof ReportsRoute
+  '/workspace': typeof WorkspaceRoute
+  '/cases/$id': typeof CasesIdRoute
+  '/cases/new': typeof CasesNewRoute
+  '/cases/': typeof CasesIndexRoute
+  '/cases/$id/edit': typeof CasesIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
+  '/privacy': typeof PrivacyRoute
+  '/reports': typeof ReportsRoute
+  '/workspace': typeof WorkspaceRoute
+  '/cases/$id': typeof CasesIdRoute
+  '/cases/new': typeof CasesNewRoute
+  '/cases': typeof CasesIndexRoute
+  '/cases/$id/edit': typeof CasesIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assessments': typeof AssessmentsRoute
+  '/privacy': typeof PrivacyRoute
+  '/reports': typeof ReportsRoute
+  '/workspace': typeof WorkspaceRoute
+  '/cases/$id': typeof CasesIdRoute
+  '/cases/new': typeof CasesNewRoute
+  '/cases/': typeof CasesIndexRoute
+  '/cases/$id_/edit': typeof CasesIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/assessments'
+    | '/privacy'
+    | '/reports'
+    | '/workspace'
+    | '/cases/$id'
+    | '/cases/new'
+    | '/cases/'
+    | '/cases/$id/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/assessments'
+    | '/privacy'
+    | '/reports'
+    | '/workspace'
+    | '/cases/$id'
+    | '/cases/new'
+    | '/cases'
+    | '/cases/$id/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/assessments'
+    | '/privacy'
+    | '/reports'
+    | '/workspace'
+    | '/cases/$id'
+    | '/cases/new'
+    | '/cases/'
+    | '/cases/$id_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssessmentsRoute: typeof AssessmentsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ReportsRoute: typeof ReportsRoute
+  WorkspaceRoute: typeof WorkspaceRoute
+  CasesIdRoute: typeof CasesIdRoute
+  CasesNewRoute: typeof CasesNewRoute
+  CasesIndexRoute: typeof CasesIndexRoute
+  CasesIdEditRoute: typeof CasesIdEditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assessments': {
+      id: '/assessments'
+      path: '/assessments'
+      fullPath: '/assessments'
+      preLoaderRoute: typeof AssessmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases/': {
+      id: '/cases/'
+      path: '/cases'
+      fullPath: '/cases/'
+      preLoaderRoute: typeof CasesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases/$id': {
+      id: '/cases/$id'
+      path: '/cases/$id'
+      fullPath: '/cases/$id'
+      preLoaderRoute: typeof CasesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases/new': {
+      id: '/cases/new'
+      path: '/cases/new'
+      fullPath: '/cases/new'
+      preLoaderRoute: typeof CasesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases/$id_/edit': {
+      id: '/cases/$id_/edit'
+      path: '/cases/$id/edit'
+      fullPath: '/cases/$id/edit'
+      preLoaderRoute: typeof CasesIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssessmentsRoute: AssessmentsRoute,
+  PrivacyRoute: PrivacyRoute,
+  ReportsRoute: ReportsRoute,
+  WorkspaceRoute: WorkspaceRoute,
+  CasesIdRoute: CasesIdRoute,
+  CasesNewRoute: CasesNewRoute,
+  CasesIndexRoute: CasesIndexRoute,
+  CasesIdEditRoute: CasesIdEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
