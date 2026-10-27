@@ -7,16 +7,23 @@ import { exportCsv, exportXlsx } from "@/lib/adr/export";
 import { OUTCOMES, SOC } from "@/lib/adr/types";
 import { Card, Empty, PageHeader, Pill, toneFor } from "@/components/adr/ui";
 
-type S = { q?: string; serious?: "yes" | "no"; outcome?: string; soc?: string; status?: string; who?: string };
+type S = {
+  q?: string | undefined;
+  serious?: "yes" | "no" | undefined;
+  outcome?: string | undefined;
+  soc?: string | undefined;
+  status?: string | undefined;
+  who?: string | undefined;
+};
 
 export const Route = createFileRoute("/cases/")({
   validateSearch: (s: Record<string, unknown>): S => ({
-    q: typeof s.q === "string" ? s.q : undefined,
-    serious: s.serious === "yes" || s.serious === "no" ? s.serious : undefined,
-    outcome: typeof s.outcome === "string" ? s.outcome : undefined,
-    soc: typeof s.soc === "string" ? s.soc : undefined,
-    status: typeof s.status === "string" ? s.status : undefined,
-    who: typeof s.who === "string" ? s.who : undefined,
+    q: typeof s["q"] === "string" ? s["q"] : undefined,
+    serious: s["serious"] === "yes" || s["serious"] === "no" ? s["serious"] : undefined,
+    outcome: typeof s["outcome"] === "string" ? s["outcome"] : undefined,
+    soc: typeof s["soc"] === "string" ? s["soc"] : undefined,
+    status: typeof s["status"] === "string" ? s["status"] : undefined,
+    who: typeof s["who"] === "string" ? s["who"] : undefined,
   }),
   head: () => ({
     meta: [

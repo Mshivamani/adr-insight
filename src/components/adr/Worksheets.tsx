@@ -115,7 +115,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
           {NARANJO_QUESTIONS.map((item, i) => (
             <div key={i} className="flex flex-col gap-2 border-t pt-2 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm"><span className="font-semibold text-primary">{i + 1}.</span> {item.q} <span className="text-[11px] text-muted-foreground">(Y {item.yes >= 0 ? "+" : ""}{item.yes} / N {item.no >= 0 ? "+" : ""}{item.no} / ? 0)</span></span>
-              <YnuPicker value={nar[i]} onChange={(v) => setNar(nar.map((x, j) => (j === i ? v : x)))} />
+              <YnuPicker value={nar[i] ?? "unknown"} onChange={(v) => setNar(nar.map((x, j) => (j === i ? v : x)))} />
             </div>
           ))}
           <Result label="Naranjo" value={naranjoCategory(score)} detail={`Total score ${score}`} />
@@ -139,9 +139,9 @@ export function Worksheets({ c }: { c: AdrCase }) {
         <div className="space-y-1">
           <p className="mb-2 text-xs text-muted-foreground">Modified Schumock & Thornton. Any “yes” in Section A → Definitely preventable; otherwise any “yes” in Section B → Probably preventable; else Not preventable. Confirm the item wording matches your approved study protocol.</p>
           <p className="text-xs font-bold text-primary">Section A — definitely preventable</p>
-          {SCHUMOCK_A.map((q, i) => <Check key={q} checked={st.a[i]} onChange={(v) => setSt({ ...st, a: st.a.map((x, j) => (j === i ? v : x)) })}>{q}</Check>)}
+          {SCHUMOCK_A.map((q, i) => <Check key={q} checked={st.a[i] ?? false} onChange={(v) => setSt({ ...st, a: st.a.map((x, j) => (j === i ? v : x)) })}>{q}</Check>)}
           <p className="pt-2 text-xs font-bold text-primary">Section B — probably preventable</p>
-          {SCHUMOCK_B.map((q, i) => <Check key={q} checked={st.b[i]} onChange={(v) => setSt({ ...st, b: st.b.map((x, j) => (j === i ? v : x)) })}>{q}</Check>)}
+          {SCHUMOCK_B.map((q, i) => <Check key={q} checked={st.b[i] ?? false} onChange={(v) => setSt({ ...st, b: st.b.map((x, j) => (j === i ? v : x)) })}>{q}</Check>)}
           <Result label="Preventability" value={schumockCategory(st)} />
         </div>
       )}
