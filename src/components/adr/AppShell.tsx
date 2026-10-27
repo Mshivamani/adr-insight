@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search cases, drugs, reactions…"
+              placeholder="Search cases, drugs…"
               className="field rounded-full border-transparent pl-9 shadow-sm"
               aria-label="Search cases"
             />

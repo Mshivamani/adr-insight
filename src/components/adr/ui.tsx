@@ -32,9 +32,9 @@ export function Kpi({ label, value, sub, icon: Icon, tone = "primary" }: { label
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+        <p className="text-xs font-medium leading-snug text-muted-foreground">{label}</p>
         <p className="font-display text-2xl font-bold leading-tight">{value}</p>
-        {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+        {sub && <p className="text-[11px] leading-snug text-muted-foreground">{sub}</p>}
       </div>
     </div>
   );

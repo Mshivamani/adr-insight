@@ -34,11 +34,11 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export function buildDemoCases(count = 26): AdrCase[] {
   const r = rng(20261026);
-  const pick = <T,>(a: readonly T[]) => a[Math.floor(r() * a.length)];
+  const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length)] as T;
   const today = new Date();
   const out: AdrCase[] = [];
   for (let i = 0; i < count; i++) {
-    const t = TEMPLATES[i % TEMPLATES.length];
+    const t = TEMPLATES[i % TEMPLATES.length] as (typeof TEMPLATES)[number];
     const daysAgo = Math.floor(r() * 330);
     const onset = new Date(today.getTime() - daysAgo * 864e5);
     const report = new Date(onset.getTime() + Math.floor(r() * 4) * 864e5);

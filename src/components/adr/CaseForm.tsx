@@ -44,12 +44,22 @@ export function CaseForm({ initial }: { initial?: AdrCase }) {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const drugs = c.drugs.filter((d) => d.name.trim());
-    if (!c.reaction.trim()) return toast.error("Describe the adverse reaction.");
-    if (!drugs.length) return toast.error("Add at least one suspected drug.");
-    if (c.onsetDate && c.onsetDate > today()) return toast.error("Onset date cannot be in the future.");
+    if (!c.reaction.trim()) {
+      toast.error("Describe the adverse reaction.");
+      return;
+    }
+    if (!drugs.length) {
+      toast.error("Add at least one suspected drug.");
+      return;
+    }
+    if (c.onsetDate && c.onsetDate > today()) {
+      toast.error("Onset date cannot be in the future.");
+      return;
+    }
     const textBlob = [c.reaction, c.notes, c.department].join(" ");
     if (IDENTIFIER_PATTERNS.some((r) => r.test(textBlob))) {
-      return toast.error("Free text looks like it may contain an identifier (long number, email, phone or title + name). Please remove it.");
+      toast.error("Free text looks like it may contain an identifier (long number, email, phone or title + name). Please remove it.");
+      return;
     }
     adrStore.upsert({ ...c, drugs, updatedAt: new Date().toISOString() });
     toast.success(initial ? "Case updated" : "Case registered");
