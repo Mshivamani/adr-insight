@@ -16,8 +16,9 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 
 export function exportCsv(cases: AdrCase[], prefix = "adr-insight") {
   const rows = flatRows(cases);
-  if (!rows.length) return;
-  const headers = Object.keys(rows[0]);
+  const first = rows[0];
+  if (!first) return;
+  const headers = Object.keys(first);
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const csv = [headers.map(esc).join(","), ...rows.map((r) => headers.map((h) => esc((r as Record<string, unknown>)[h])).join(","))].join("\n");
   download(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), `${prefix}-cases-${stamp()}.csv`);
