@@ -6,6 +6,7 @@ import { derive } from "@/lib/adr/derive";
 import { exportPdf } from "@/lib/adr/export";
 import { Card, Empty, Pill, toneFor } from "@/components/adr/ui";
 import { Worksheets } from "@/components/adr/Worksheets";
+import { useExport } from "@/lib/adr/useExport";
 
 export const Route = createFileRoute("/cases/$id")({
   head: () => ({
@@ -27,6 +28,7 @@ function CaseDetail() {
   const { id } = Route.useParams();
   const { cases, ready, workspace } = useAdr();
   const navigate = useNavigate();
+  const { busy, run } = useExport();
   if (!ready) return null;
   const c = cases.find((x) => x.id === id);
   if (!c) return <Empty>Case not found in the current workspace. <Link to="/cases" className="text-primary">Back to cases</Link></Empty>;
@@ -41,7 +43,7 @@ function CaseDetail() {
           <p className="text-sm text-muted-foreground">{c.reaction}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-ghost" onClick={() => exportPdf([c], { title: `ADR Case Report — ${c.caseNumber}`, demo: workspace === "demo", period: c.reportDate })}><FileDown className="h-4 w-4" /> PDF</button>
+          <button className="btn btn-ghost" disabled={!!busy} onClick={() => run("pdf", () => exportPdf([c], { title: `ADR Case Report — ${c.caseNumber}`, demo: workspace === "demo", period: c.reportDate, prefix: workspace === "demo" ? "adr-insight-DEMO" : "adr-insight" }))}><FileDown className="h-4 w-4" /> {busy ? "Generating…" : "PDF"}</button>
           <Link to="/cases/$id/edit" params={{ id: c.id }} className="btn btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>
           <button className="btn btn-danger" onClick={() => {
             if (!confirm(`Delete ${c.caseNumber}? This cannot be undone.`)) return;
