@@ -5,6 +5,7 @@ import { useAdr } from "@/lib/adr/store";
 import { derive, status } from "@/lib/adr/derive";
 import { exportCsv, exportXlsx } from "@/lib/adr/export";
 import { OUTCOMES, SOC } from "@/lib/adr/types";
+import { useExport } from "@/lib/adr/useExport";
 import { Card, Empty, PageHeader, Pill, toneFor } from "@/components/adr/ui";
 
 type S = {
@@ -57,6 +58,7 @@ function Cases() {
     });
   }, [cases, s]);
 
+  const { busy, run } = useExport();
   const prefix = workspace === "demo" ? "adr-insight-DEMO" : "adr-insight";
 
   return (
@@ -66,8 +68,8 @@ function Cases() {
         subtitle={`${filtered.length} of ${cases.length} cases`}
         actions={
           <>
-            <button className="btn btn-ghost" disabled={!filtered.length} onClick={() => exportCsv(filtered, prefix)}><Download className="h-4 w-4" /> CSV</button>
-            <button className="btn btn-ghost" disabled={!filtered.length} onClick={() => exportXlsx(filtered, prefix)}><Download className="h-4 w-4" /> Excel</button>
+            <button className="btn btn-ghost" disabled={!filtered.length || !!busy} onClick={() => run("csv", () => exportCsv(filtered, prefix))}><Download className="h-4 w-4" /> {busy === "csv" ? "Preparing…" : "CSV"}</button>
+            <button className="btn btn-ghost" disabled={!filtered.length || !!busy} onClick={() => run("xlsx", () => exportXlsx(filtered, prefix))}><Download className="h-4 w-4" /> {busy === "xlsx" ? "Preparing…" : "Excel"}</button>
             <Link to="/cases/new" className="btn btn-primary"><FilePlus2 className="h-4 w-4" /> Register</Link>
           </>
         }

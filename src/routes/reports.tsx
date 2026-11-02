@@ -6,6 +6,7 @@ import { useAdr } from "@/lib/adr/store";
 import { countBy, derive } from "@/lib/adr/derive";
 import { exportCsv, exportPdf, exportXlsx } from "@/lib/adr/export";
 import { Card, Empty, PageHeader } from "@/components/adr/ui";
+import { useExport } from "@/lib/adr/useExport";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -48,6 +49,7 @@ function Reports() {
   const period = `${from || "start"} to ${to || "today"}`;
   const prefix = workspace === "demo" ? "adr-insight-DEMO" : "adr-insight";
   const ageRows = countBy(sel, (c) => c.ageGroup);
+  const { busy, run } = useExport();
 
   return (
     <div className="space-y-4">
@@ -56,9 +58,9 @@ function Reports() {
         subtitle="Descriptive counts derived from registered cases. No inferential conclusions are generated."
         actions={
           <>
-            <button className="btn btn-ghost" disabled={!n} onClick={() => exportCsv(sel, prefix)}><Download className="h-4 w-4" /> CSV</button>
-            <button className="btn btn-ghost" disabled={!n} onClick={() => exportXlsx(sel, prefix)}><Download className="h-4 w-4" /> Excel</button>
-            <button className="btn btn-primary" disabled={!n} onClick={() => exportPdf(sel, { title: "ADR Insight — Summary Report", demo: workspace === "demo", period })}><FileDown className="h-4 w-4" /> PDF report</button>
+            <button className="btn btn-ghost" disabled={!n || !!busy} onClick={() => run("csv", () => exportCsv(sel, prefix))}><Download className="h-4 w-4" /> {busy === "csv" ? "Preparing…" : "CSV"}</button>
+            <button className="btn btn-ghost" disabled={!n || !!busy} onClick={() => run("xlsx", () => exportXlsx(sel, prefix))}><Download className="h-4 w-4" /> {busy === "xlsx" ? "Preparing…" : "Excel"}</button>
+            <button className="btn btn-primary" disabled={!n || !!busy} onClick={() => run("pdf", () => exportPdf(sel, { title: "ADR Insight — Summary Report", demo: workspace === "demo", period, prefix }))}><FileDown className="h-4 w-4" /> {busy === "pdf" ? "Generating…" : "PDF report"}</button>
           </>
         }
       />

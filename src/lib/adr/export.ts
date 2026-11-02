@@ -3,28 +3,41 @@ import { countBy, derive, flatRows } from "./derive";
 
 const FOOTER = "ADR Insight | Pharm.D Research Project | Educational and Research Use Only";
 
+/** Attach the link to the page (Firefox/Android need this) and keep the URL alive long enough for slow mobile saves. */
 function download(blob: Blob, name: string) {
+  if (!blob.size) throw new Error("The generated file was empty.");
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
+  a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function requireCases(cases: AdrCase[]) {
+  if (!cases.length) throw new Error("There are no cases to export for the current selection.");
 }
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
-export function exportCsv(cases: AdrCase[], prefix = "adr-insight") {
+export function exportCsv(cases: AdrCase[], prefix = "adr-insight"): string {
+  requireCases(cases);
   const rows = flatRows(cases);
   const first = rows[0];
-  if (!first) return;
+  if (!first) throw new Error("There are no cases to export.");
   const headers = Object.keys(first);
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const csv = [headers.map(esc).join(","), ...rows.map((r) => headers.map((h) => esc((r as Record<string, unknown>)[h])).join(","))].join("\n");
   download(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), `${prefix}-cases-${stamp()}.csv`);
+  return `${prefix}-cases-${stamp()}.csv`;
 }
 
-export async function exportXlsx(cases: AdrCase[], prefix = "adr-insight") {
+export async function exportXlsx(cases: AdrCase[], prefix = "adr-insight"): Promise<string> {
+  requireCases(cases);
   const XLSX = await import("xlsx");
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(flatRows(cases)), "Cases");
@@ -35,10 +48,14 @@ export async function exportXlsx(cases: AdrCase[], prefix = "adr-insight") {
     ...countBy(cases, (c) => derive(c).preventability).map((r) => ({ Scale: "Schumock–Thornton", Category: r.name, Count: r.value })),
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "Summary");
-  XLSX.writeFile(wb, `${prefix}-cases-${stamp()}.xlsx`);
+  const name = `${prefix}-cases-${stamp()}.xlsx`;
+  const out = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+  download(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name);
+  return name;
 }
 
-export async function exportPdf(cases: AdrCase[], opts: { title: string; demo: boolean; period: string }) {
+export async function exportPdf(cases: AdrCase[], opts: { title: string; demo: boolean; period: string; prefix?: string }): Promise<string> {
+  requireCases(cases);
   const { jsPDF } = await import("jspdf");
   const autoTable = (await import("jspdf-autotable")).default;
   const doc = new jsPDF({ orientation: "landscape" });
@@ -81,5 +98,7 @@ export async function exportPdf(cases: AdrCase[], opts: { title: string; demo: b
     doc.setFontSize(8);
     doc.text(`${FOOTER} · Page ${i}/${pages}`, 14, doc.internal.pageSize.getHeight() - 6);
   }
-  doc.save(`adr-insight-report-${stamp()}.pdf`);
+  const name = `${opts.prefix ?? "adr-insight"}-report-${stamp()}.pdf`;
+  download(doc.output("blob"), name);
+  return name;
 }
