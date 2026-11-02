@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/adr/AppShell";
 import { Toaster } from "@/components/ui/sonner";
+import { FileReadySheet } from "@/components/adr/FileReadySheet";
 
 function NotFoundComponent() {
   return (
@@ -95,6 +96,7 @@ function RootComponent() {
         <Outlet />
       </AppShell>
       <Toaster />
+      <FileReadySheet />
     </QueryClientProvider>
   );
 }
