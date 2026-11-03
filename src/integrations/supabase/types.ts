@@ -14,16 +14,312 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      adr_cases: {
+        Row: {
+          age_group: string
+          case_number: string
+          created_at: string
+          department: string
+          id: string
+          institution_id: string | null
+          notes: string
+          onset_date: string | null
+          outcome: string
+          owner_id: string
+          patient_code: string
+          reaction: string
+          report_date: string
+          serious: boolean
+          setting: string
+          sex: string
+          soc: string
+          updated_at: string
+        }
+        Insert: {
+          age_group?: string
+          case_number: string
+          created_at?: string
+          department?: string
+          id?: string
+          institution_id?: string | null
+          notes?: string
+          onset_date?: string | null
+          outcome?: string
+          owner_id?: string
+          patient_code: string
+          reaction: string
+          report_date?: string
+          serious?: boolean
+          setting?: string
+          sex?: string
+          soc?: string
+          updated_at?: string
+        }
+        Update: {
+          age_group?: string
+          case_number?: string
+          created_at?: string
+          department?: string
+          id?: string
+          institution_id?: string | null
+          notes?: string
+          onset_date?: string | null
+          outcome?: string
+          owner_id?: string
+          patient_code?: string
+          reaction?: string
+          report_date?: string
+          serious?: boolean
+          setting?: string
+          sex?: string
+          soc?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "adr_cases_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          action: string
+          case_id: string | null
+          case_owner: string | null
+          changed_at: string
+          changed_by: string | null
+          id: string
+          new_data: Json | null
+          old_data: Json | null
+          record_id: string
+          table_name: string
+        }
+        Insert: {
+          action: string
+          case_id?: string | null
+          case_owner?: string | null
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          record_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          case_id?: string | null
+          case_owner?: string | null
+          changed_at?: string
+          changed_by?: string | null
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          record_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      case_assessments: {
+        Row: {
+          answers: Json
+          assessed_by: string | null
+          case_id: string
+          created_at: string
+          id: string
+          result: string
+          scale: string
+          score: number | null
+          updated_at: string
+        }
+        Insert: {
+          answers: Json
+          assessed_by?: string | null
+          case_id: string
+          created_at?: string
+          id?: string
+          result: string
+          scale: string
+          score?: number | null
+          updated_at?: string
+        }
+        Update: {
+          answers?: Json
+          assessed_by?: string | null
+          case_id?: string
+          created_at?: string
+          id?: string
+          result?: string
+          scale?: string
+          score?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_assessments_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "adr_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_drugs: {
+        Row: {
+          action: string
+          case_id: string
+          created_at: string
+          dose: string
+          frequency: string
+          id: string
+          indication: string
+          name: string
+          position: number
+          role: string
+          route: string
+          start_date: string | null
+          stop_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          action?: string
+          case_id: string
+          created_at?: string
+          dose?: string
+          frequency?: string
+          id?: string
+          indication?: string
+          name: string
+          position?: number
+          role?: string
+          route?: string
+          start_date?: string | null
+          stop_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          case_id?: string
+          created_at?: string
+          dose?: string
+          frequency?: string
+          id?: string
+          indication?: string
+          name?: string
+          position?: number
+          role?: string
+          route?: string
+          start_date?: string | null
+          stop_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_drugs_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "adr_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      institutions: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          institution_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          institution_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          institution_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_edit_case: { Args: { _case_id: string }; Returns: boolean }
+      can_read_case: { Args: { _case_id: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      my_institution: { Args: never; Returns: string }
+      save_adr_case: { Args: { p: Json }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "reviewer" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +446,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "reviewer", "user"],
+    },
   },
 } as const
