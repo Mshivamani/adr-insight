@@ -85,6 +85,8 @@ export interface AdrCase {
   serious: boolean;
   outcome: Outcome;
   drugs: SuspectedDrug[];
+  /** Concomitant (non-suspected) medications. Optional for older/demo records. */
+  concomitant?: SuspectedDrug[];
   notes: string;
   assessments: Assessments;
   createdAt: string;
