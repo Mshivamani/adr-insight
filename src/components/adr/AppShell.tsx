@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAdr } from "@/lib/adr/store";
+import { adrStore, useAdr } from "@/lib/adr/store";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const navigate = useNavigate();
-  const { workspace, ready } = useAdr();
+  const { workspace, ready, user, authReady } = useAdr();
 
   return (
     <div className="flex min-h-screen w-full">
@@ -127,16 +127,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                   workspace === "demo" ? "bg-warning-soft text-warning" : "bg-primary-soft text-primary",
                 )}
               >
-                {workspace === "demo" ? "Demo mode" : "Local workspace"}
+                {workspace === "demo" ? "Demo mode" : "Saved records"}
               </Link>
             )}
-            <div className="hidden items-center gap-2 sm:flex" title="No sign-in: data stays in this browser">
-              <div className="grid h-9 w-9 place-items-center rounded-full bg-card text-xs font-bold text-primary shadow-sm">PD</div>
-              <div className="hidden leading-tight md:block">
-                <p className="text-xs font-semibold">Pharm.D Researcher</p>
-                <p className="text-[10px] text-muted-foreground">Not signed in · browser only</p>
+            {user ? (
+              <div className="flex items-center gap-2">
+                <div className="grid h-9 w-9 place-items-center rounded-full bg-card text-xs font-bold uppercase text-primary shadow-sm" title={user.email}>
+                  {(user.displayName || user.email).slice(0, 2)}
+                </div>
+                <div className="hidden leading-tight md:block">
+                  <p className="max-w-[160px] truncate text-xs font-semibold">{user.displayName || user.email}</p>
+                  <button className="text-[10px] text-primary" onClick={() => void adrStore.signOut().then(() => navigate({ to: "/auth", replace: true }))}>Sign out</button>
+                </div>
+                <button className="text-xs font-semibold text-primary md:hidden" onClick={() => void adrStore.signOut().then(() => navigate({ to: "/auth", replace: true }))}>Sign out</button>
               </div>
-            </div>
+            ) : (
+              authReady && <Link to="/auth" className="btn btn-primary px-3 py-1.5 text-xs">Sign in</Link>
+            )}
           </div>
         </header>
 
