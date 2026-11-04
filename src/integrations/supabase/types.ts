@@ -250,24 +250,33 @@ export type Database = {
       }
       profiles: {
         Row: {
+          approval_status: string
           created_at: string
           display_name: string | null
+          email: string | null
           id: string
           institution_id: string | null
+          reviewed_at: string | null
           updated_at: string
         }
         Insert: {
+          approval_status?: string
           created_at?: string
           display_name?: string | null
+          email?: string | null
           id: string
           institution_id?: string | null
+          reviewed_at?: string | null
           updated_at?: string
         }
         Update: {
+          approval_status?: string
           created_at?: string
           display_name?: string | null
+          email?: string | null
           id?: string
           institution_id?: string | null
+          reviewed_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -315,8 +324,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_approved: { Args: { _user_id: string }; Returns: boolean }
       my_institution: { Args: never; Returns: string }
       save_adr_case: { Args: { p: Json }; Returns: string }
+      set_user_approval: {
+        Args: { _status: string; _user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "reviewer" | "user"

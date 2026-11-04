@@ -8,6 +8,13 @@
       "when": 1793694556371,
       "tag": "0000_adr_core_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793768318459,
+      "tag": "0001_admin_approval_gate",
+      "breakpoints": true
     }
   ]
 }
