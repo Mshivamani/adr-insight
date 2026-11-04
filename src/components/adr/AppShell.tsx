@@ -11,6 +11,7 @@ import {
   Search,
   ShieldCheck,
   Table2,
+  UserCheck,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,13 @@ const NAV = [
 
 function NavList({ onNavigate, compact }: { onNavigate?: () => void; compact?: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useAdr();
+  const items = user?.roles.includes("admin")
+    ? [...NAV, { to: "/admin", label: "User approvals", icon: UserCheck } as const]
+    : NAV;
   return (
     <nav className="flex flex-col gap-1">
-      {NAV.map(({ to, label, icon: Icon }) => {
+      {items.map(({ to, label, icon: Icon }) => {
         const active = to === "/" ? path === "/" : to === "/cases" ? path === "/cases" || /^\/cases\/(?!new)/.test(path) : path.startsWith(to);
         return (
           <Link
@@ -147,7 +152,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-8 pt-2 sm:px-6">{children}</main>
+        <main className="flex-1 px-4 pb-8 pt-2 sm:px-6">
+          {user && user.approval !== "approved" && (
+            <div role="status" className="card-surface mb-4 border-l-4 border-warning p-4 text-sm">
+              <p className="font-semibold">
+                {user.approval === "rejected" ? "Access not approved" : "Your account is waiting for approval"}
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {user.approval === "rejected"
+                  ? "The research admin has not approved this account, so saved records are not available. Contact your research lead if this is a mistake."
+                  : "The research admin must approve your account before you can view or save records. You can still explore Demo mode. Sign out and back in after you've been approved."}
+              </p>
+            </div>
+          )}
+          {children}
+        </main>
 
         <footer className="border-t px-4 py-4 text-center text-xs text-muted-foreground sm:px-6">
           ADR Insight | Pharm.D Research Project | Educational and Research Use Only

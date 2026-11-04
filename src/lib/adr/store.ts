@@ -24,6 +24,7 @@ export interface SessionUser {
   email: string;
   displayName: string | null;
   roles: string[];
+  approval: "pending" | "approved" | "rejected";
 }
 
 type State = {
@@ -142,9 +143,10 @@ async function loadUser(session: { user: { id: string; email?: string | undefine
   if (!session) { set({ user: null, authReady: true }); return; }
   const [{ data: roles }, { data: profile }] = await Promise.all([
     supabase.from("user_roles").select("role").eq("user_id", session.user.id),
-    supabase.from("profiles").select("display_name").eq("id", session.user.id).maybeSingle(),
+    supabase.from("profiles").select("display_name, approval_status").eq("id", session.user.id).maybeSingle(),
   ]);
-  set({ user: { id: session.user.id, email: session.user.email ?? "", displayName: profile?.display_name ?? null, roles: (roles ?? []).map((r) => r.role) }, authReady: true });
+  const approval = (profile?.approval_status ?? "pending") as SessionUser["approval"];
+  set({ user: { id: session.user.id, email: session.user.email ?? "", displayName: profile?.display_name ?? null, roles: (roles ?? []).map((r) => r.role), approval }, authReady: true });
 }
 
 function start() {
