@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Database, FlaskConical, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { adrStore, useAdr, type Workspace as WorkspaceId } from "@/lib/adr/store";
@@ -37,7 +37,7 @@ function Workspace() {
       </div>
       <Card title={workspace === "demo" ? "Demo dataset" : "Saved records"}>
         <p className="text-sm">{cases.length} cases in this dataset.</p>
-        {workspace === "cloud" && !user && <p className="mt-2 text-sm text-muted-foreground">Sign in to see and save your records.</p>}
+        {workspace === "cloud" && !user && <p className="mt-2 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary">Sign in</Link> to see and save your records.</p>}
         {workspace === "demo" && (
           <div className="mt-3 flex flex-wrap gap-2">
             <button className="btn btn-ghost" onClick={() => { if (confirm("Reset demo data to the original 26 fictional records?")) { adrStore.resetDemo(); toast.success("Demo data reset"); } }}><RotateCcw className="h-4 w-4" /> Reset demo data</button>
