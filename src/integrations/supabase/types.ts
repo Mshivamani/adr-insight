@@ -20,8 +20,11 @@ export type Database = {
           case_number: string
           created_at: string
           department: string
+          history: string
           id: string
           institution_id: string | null
+          lab_findings: string
+          management: string
           notes: string
           onset_date: string | null
           outcome: string
@@ -40,8 +43,11 @@ export type Database = {
           case_number: string
           created_at?: string
           department?: string
+          history?: string
           id?: string
           institution_id?: string | null
+          lab_findings?: string
+          management?: string
           notes?: string
           onset_date?: string | null
           outcome?: string
@@ -60,8 +66,11 @@ export type Database = {
           case_number?: string
           created_at?: string
           department?: string
+          history?: string
           id?: string
           institution_id?: string | null
+          lab_findings?: string
+          management?: string
           notes?: string
           onset_date?: string | null
           outcome?: string
