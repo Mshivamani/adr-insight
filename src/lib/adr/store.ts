@@ -75,7 +75,7 @@ type DrugRow = { id: string; role: string; position: number; name: string; dose:
 type AssessRow = { scale: string; answers: Json };
 type CaseRow = {
   id: string; case_number: string; patient_code: string; age_group: string; sex: string; setting: string; department: string;
-  report_date: string; onset_date: string | null; reaction: string; soc: string; serious: boolean; outcome: string; notes: string;
+  report_date: string; onset_date: string | null; reaction: string; soc: string; serious: boolean; outcome: string; notes: string; management?: string; lab_findings?: string; history?: string;
   created_at: string; updated_at: string; case_drugs: DrugRow[]; case_assessments: AssessRow[];
 };
 
@@ -91,6 +91,7 @@ export function rowToCase(r: CaseRow): AdrCase {
     id: r.id, caseNumber: r.case_number, patientCode: r.patient_code, ageGroup: r.age_group as AdrCase["ageGroup"], sex: r.sex as AdrCase["sex"],
     setting: r.setting, department: r.department, reportDate: r.report_date, onsetDate: r.onset_date ?? "", reaction: r.reaction, soc: r.soc,
     serious: r.serious, outcome: r.outcome as AdrCase["outcome"], notes: r.notes,
+    management: r.management ?? "", labFindings: r.lab_findings ?? "", history: r.history ?? "",
     drugs: drugs.filter((d) => d.role === "suspect").map(toDrug),
     concomitant: drugs.filter((d) => d.role === "concomitant").map(toDrug),
     assessments, createdAt: r.created_at, updatedAt: r.updated_at,
@@ -113,6 +114,7 @@ export function casePayload(c: AdrCase) {
     id: c.id, caseNumber: c.caseNumber, patientCode: c.patientCode, ageGroup: c.ageGroup, sex: c.sex, setting: c.setting,
     department: c.department, reportDate: c.reportDate, onsetDate: c.onsetDate, reaction: c.reaction, soc: c.soc,
     serious: c.serious, outcome: c.outcome, notes: c.notes,
+    management: c.management ?? "", labFindings: c.labFindings ?? "", history: c.history ?? "",
     drugs: [...c.drugs.map(drug("suspect")), ...(c.concomitant ?? []).map(drug("concomitant"))],
     assessments: assessmentPayload(c.assessments),
   };

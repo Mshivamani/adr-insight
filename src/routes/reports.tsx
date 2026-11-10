@@ -55,7 +55,7 @@ function Reports() {
     <div className="space-y-4">
       <PageHeader
         title="Reports"
-        subtitle="Descriptive counts derived from registered cases. No inferential conclusions are generated."
+        subtitle={workspace === "demo" ? "DEMO: counts from fictional demo records only — not research findings." : "Descriptive counts from your saved records only. No inferential conclusions are generated."}
         actions={
           <>
             <button className="btn btn-ghost" disabled={!n || !!busy} onClick={() => run("csv", () => exportCsv(sel, prefix))}><Download className="h-4 w-4" /> {busy === "csv" ? "Preparing…" : "CSV"}</button>
@@ -94,6 +94,8 @@ function Reports() {
             <Table title="Outcome" rows={countBy(sel, (c) => c.outcome)} total={n} />
             <Table title="System organ class" rows={countBy(sel, (c) => c.soc)} total={n} />
             <Table title="Seriousness" rows={countBy(sel, (c) => (c.serious ? "Serious" : "Non-serious"))} total={n} />
+            <Table title="Department / ward" rows={countBy(sel, (c) => c.department.trim() || "Not recorded")} total={n} />
+            <Table title="Setting" rows={countBy(sel, (c) => c.setting)} total={n} />
             <Table title="Sex" rows={countBy(sel, (c) => c.sex)} total={n} />
             <Table title="Suspected drugs (mentions)" rows={countBy(sel.flatMap((c) => c.drugs), (d) => d.name).slice(0, 10)} total={n} />
           </div>

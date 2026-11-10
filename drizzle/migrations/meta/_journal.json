@@ -15,6 +15,13 @@
       "when": 1793768318459,
       "tag": "0001_admin_approval_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794292974980,
+      "tag": "0002_case_management_labs",
+      "breakpoints": true
     }
   ]
 }
