@@ -7,6 +7,8 @@ import { exportPdf } from "@/lib/adr/export";
 import { Card, Empty, Pill, toneFor } from "@/components/adr/ui";
 import { Worksheets } from "@/components/adr/Worksheets";
 import { useExport } from "@/lib/adr/useExport";
+import { AiAssistant } from "@/components/adr/AiAssistant";
+import { useState } from "react";
 
 export const Route = createFileRoute("/cases/$id")({
   head: () => ({
@@ -29,7 +31,8 @@ function CaseDetail() {
   const { cases, ready, workspace } = useAdr();
   const navigate = useNavigate();
   const { busy, run } = useExport();
-  if (!ready) return null;
+  const [deleting, setDeleting] = useState(false);
+  if (!ready) return <Empty>Loading case…</Empty>;
   const c = cases.find((x) => x.id === id);
   if (!c) return <Empty>Case not found in the current workspace. <Link to="/cases" className="text-primary">Back to cases</Link></Empty>;
   const d = derive(c);
@@ -45,10 +48,12 @@ function CaseDetail() {
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => run("pdf", () => exportPdf([c], { title: `ADR Case Report — ${c.caseNumber}`, demo: workspace === "demo", period: c.reportDate, prefix: workspace === "demo" ? "adr-insight-DEMO" : "adr-insight" }))}><FileDown className="h-4 w-4" /> {busy ? "Generating…" : "PDF"}</button>
           <Link to="/cases/$id/edit" params={{ id: c.id }} className="btn btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>
-          <button className="btn btn-danger" onClick={() => {
+          <button className="btn btn-danger" disabled={deleting} onClick={async () => {
             if (!confirm(`Delete ${c.caseNumber}? This cannot be undone.`)) return;
-            adrStore.remove(c.id); toast("Case deleted"); navigate({ to: "/cases" });
-          }}><Trash2 className="h-4 w-4" /> Delete</button>
+            setDeleting(true);
+            try { await adrStore.remove(c.id); toast.success("Case deleted"); void navigate({ to: "/cases" }); }
+            catch (e) { toast.error(e instanceof Error ? e.message : "Could not delete the case."); setDeleting(false); }
+          }}><Trash2 className="h-4 w-4" /> {deleting ? "Deleting…" : "Delete"}</button>
         </div>
       </div>
 
@@ -70,7 +75,11 @@ function CaseDetail() {
           <Card title="Reaction">
             <Row k="System organ class" v={c.soc} /><Row k="Onset" v={c.onsetDate} />
             <Row k="Reported" v={c.reportDate} /><Row k="Outcome" v={c.outcome} />
-            {c.notes && <p className="mt-2 rounded-lg bg-secondary/60 p-2 text-xs">{c.notes}</p>}
+          </Card>
+          <Card title="Clinical details">
+            {[["History", c.history], ["Lab findings", c.labFindings], ["Management", c.management], ["Notes", c.notes]].map(([k, v]) => (
+              <div key={k} className="border-b py-1.5 text-sm last:border-0"><p className="text-xs text-muted-foreground">{k}</p><p className="whitespace-pre-wrap">{v || "Not recorded"}</p></div>
+            ))}
           </Card>
           <Card title={`Suspected drugs (${c.drugs.length})`}>
             <ul className="space-y-2">
@@ -83,10 +92,18 @@ function CaseDetail() {
               ))}
             </ul>
           </Card>
+          <Card title={`Concomitant medications (${(c.concomitant ?? []).length})`}>
+            {(c.concomitant ?? []).length === 0 ? <p className="text-xs text-muted-foreground">None recorded.</p> : (
+              <ul className="space-y-1 text-sm">{(c.concomitant ?? []).map((x) => <li key={x.id}>{x.name} <span className="text-muted-foreground">{x.dose} {x.route} {x.frequency}</span></li>)}</ul>
+            )}
+          </Card>
         </div>
-        <Card title="Assessment worksheets" className="lg:col-span-2">
-          <Worksheets key={c.id} c={c} />
-        </Card>
+        <div className="space-y-4 lg:col-span-2">
+          <Card title="Assessment worksheets">
+            <Worksheets key={c.id + c.updatedAt} c={c} />
+          </Card>
+          <AiAssistant c={c} />
+        </div>
       </div>
     </div>
   );

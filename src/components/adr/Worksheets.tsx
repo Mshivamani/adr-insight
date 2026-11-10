@@ -57,15 +57,24 @@ export function Worksheets({ c }: { c: AdrCase }) {
   const [hs, setHs] = useState<HartwigInput>(c.assessments.hartwig ?? emptyHartwig());
   const [st, setSt] = useState<SchumockInput>(c.assessments.schumock ?? emptySchumock());
 
-  const save = (patch: Partial<AdrCase["assessments"]>) => {
-    adrStore.upsert({ ...c, assessments: { ...c.assessments, ...patch }, updatedAt: new Date().toISOString() });
-    toast.success("Assessment saved");
+  const [confirmed, setConfirmed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const persist = async (assessments: AdrCase["assessments"], msg: string) => {
+    setSaving(true);
+    try {
+      await adrStore.upsert({ ...c, assessments, updatedAt: new Date().toISOString() });
+      toast.success(msg);
+      setConfirmed(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save the assessment.");
+    } finally { setSaving(false); }
   };
+  const save = (patch: Partial<AdrCase["assessments"]>) => persist({ ...c.assessments, ...patch }, "Assessment saved");
   const clear = (k: Tab) => {
+    if (!confirm("Clear this saved assessment?")) return;
     const a = { ...c.assessments };
     delete a[k];
-    adrStore.upsert({ ...c, assessments: a, updatedAt: new Date().toISOString() });
-    toast("Assessment cleared");
+    void persist(a, "Assessment cleared");
   };
   const saved = (k: Tab) => Boolean(c.assessments[k]);
 
@@ -76,7 +85,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
     <div>
       <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-secondary/60 p-1">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+          <button key={t.id} onClick={() => { setTab(t.id); setConfirmed(false); }}
             className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold", tab === t.id ? "bg-card text-primary shadow-sm" : "text-muted-foreground")}>
             {t.label}{saved(t.id) && <span className="h-1.5 w-1.5 rounded-full bg-success" />}
           </button>
@@ -146,10 +155,14 @@ export function Worksheets({ c }: { c: AdrCase }) {
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        {saved(tab) && <button className="btn btn-danger" onClick={() => clear(tab)}>Clear saved</button>}
-        <button className="btn btn-primary" onClick={() => save(tab === "who" ? { who } : tab === "naranjo" ? { naranjo: nar } : tab === "hartwig" ? { hartwig: hs } : { schumock: st })}>
-          Save {TABS.find((t) => t.id === tab)?.label}
+      <label className="mt-4 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3 text-xs">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--primary)]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+        <span>I have answered each item from the recorded clinical information (choosing “Don't know” / leaving unchecked where information is missing) and I confirm this result as the assessing pharmacist/investigator.</span>
+      </label>
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
+        {saved(tab) && <button className="btn btn-danger" disabled={saving} onClick={() => clear(tab)}>Clear saved</button>}
+        <button className="btn btn-primary" disabled={!confirmed || saving} onClick={() => save(tab === "who" ? { who } : tab === "naranjo" ? { naranjo: nar } : tab === "hartwig" ? { hartwig: hs } : { schumock: st })}>
+          {saving ? "Saving…" : `Confirm & save ${TABS.find((t) => t.id === tab)?.label}`}
         </button>
       </div>
       <p className="mt-3 text-[11px] text-muted-foreground">Scores support, and do not replace, judgement by a qualified clinician/pharmacist.</p>
