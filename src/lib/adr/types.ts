@@ -88,6 +88,12 @@ export interface AdrCase {
   /** Concomitant (non-suspected) medications. Optional for older/demo records. */
   concomitant?: SuspectedDrug[];
   notes: string;
+  /** Relevant medical history / comorbidities (no identifiers). */
+  history?: string;
+  /** Management of the reaction (treatment given, drug withdrawn, etc.). */
+  management?: string;
+  /** Relevant laboratory findings. */
+  labFindings?: string;
   assessments: Assessments;
   createdAt: string;
   updatedAt: string;
