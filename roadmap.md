@@ -1,5 +1,10 @@
 # ADR Insight — roadmap
 
+## Phase 1 — current request
+- [ ] Explicit unanswered/reviewed states across all four worksheets
+- [ ] Shared completion safeguards for saving, counts, exports, and legacy records
+- [ ] Unit tests and desktop/mobile save-refresh verification
+
 ## Done
 - Dashboard, case list, register/edit, case detail, assessment worksheets, reports, privacy page
 - Naranjo, WHO-UMC, Hartwig–Siegel, Schumock–Thornton scoring (pure functions + tests)
