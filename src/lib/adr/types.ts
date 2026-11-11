@@ -62,6 +62,7 @@ export interface SuspectedDrug {
 }
 
 export interface Assessments {
+  review?: Partial<Record<"who" | "naranjo" | "hartwig" | "schumock", { version: 2; reviewed: string[]; confirmed: boolean }>>;
   who?: WhoUmcInput;
   naranjo?: NaranjoAnswers;
   hartwig?: HartwigInput;

@@ -3,6 +3,7 @@ import { ArrowLeft, FileDown, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { adrStore, useAdr } from "@/lib/adr/store";
 import { derive } from "@/lib/adr/derive";
+import { assessmentState } from "@/lib/adr/completion";
 import { exportPdf } from "@/lib/adr/export";
 import { Card, Empty, Pill, toneFor } from "@/components/adr/ui";
 import { Worksheets } from "@/components/adr/Worksheets";
@@ -59,10 +60,10 @@ function CaseDetail() {
 
       <div className="flex flex-wrap gap-1.5">
         {c.serious ? <Pill tone="danger">Serious</Pill> : <Pill>Non-serious</Pill>}
-        <Pill tone={toneFor(d.who)}>WHO-UMC: {d.who ?? "pending"}</Pill>
-        <Pill tone={toneFor(d.naranjo)}>Naranjo: {d.naranjo ? `${d.naranjo} (${d.naranjoScore})` : "pending"}</Pill>
-        <Pill tone={toneFor(d.severity)}>Severity: {d.severity ? `${d.severity} (L${d.hartwigLevel})` : "pending"}</Pill>
-        <Pill tone={toneFor(d.preventability)}>{d.preventability ?? "Preventability pending"}</Pill>
+        <Pill tone={toneFor(d.who)}>WHO-UMC: {d.who ?? assessmentState(c.assessments, "who")}</Pill>
+        <Pill tone={toneFor(d.naranjo)}>Naranjo: {d.naranjo ? `${d.naranjo} (${d.naranjoScore})` : assessmentState(c.assessments, "naranjo")}</Pill>
+        <Pill tone={toneFor(d.severity)}>Severity: {d.severity ? `${d.severity} (L${d.hartwigLevel})` : assessmentState(c.assessments, "hartwig")}</Pill>
+        <Pill tone={toneFor(d.preventability)}>Preventability: {d.preventability ?? assessmentState(c.assessments, "schumock")}</Pill>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

@@ -21,6 +21,8 @@ describe("Naranjo", () => {
     expect(naranjoCategory(9)).toBe("Definite");
   });
   it("thresholds 5–8 Probable, 1–4 Possible", () => {
+    expect(naranjoCategory(-1)).toBe("Doubtful");
+    expect(naranjoCategory(0)).toBe("Doubtful");
     expect(naranjoCategory(8)).toBe("Probable");
     expect(naranjoCategory(5)).toBe("Probable");
     expect(naranjoCategory(4)).toBe("Possible");
@@ -57,9 +59,14 @@ describe("Hartwig–Siegel", () => {
     expect(hartwigLevel({ ...emptyHartwig(), prolongedStayOrAdmission: true })).toBe(4);
     expect(hartwigLevel({ ...emptyHartwig(), intensiveCare: true })).toBe(5);
     expect(hartwigLevel({ ...emptyHartwig(), death: true })).toBe(7);
+    expect(hartwigLevel({ ...emptyHartwig(), permanentHarm: true })).toBe(6);
+    expect(hartwigLevel({ ...emptyHartwig(), treatmentChanged: "no", death: "unknown" })).toBe(1);
     expect(hartwigSeverity(2)).toBe("Mild");
     expect(hartwigSeverity(4)).toBe("Moderate");
     expect(hartwigSeverity(5)).toBe("Severe");
+    expect(hartwigSeverity(1)).toBe("Mild");
+    expect(hartwigSeverity(3)).toBe("Moderate");
+    expect(hartwigSeverity(7)).toBe("Severe");
   });
 });
 

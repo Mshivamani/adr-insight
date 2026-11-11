@@ -20,7 +20,7 @@ export const NARANJO_QUESTIONS: { q: string; yes: number; no: number; unknown: n
   { q: "Was the adverse event confirmed by any objective evidence?", yes: 1, no: 0, unknown: 0 },
 ];
 
-export type NaranjoAnswers = YNU[]; // length 10
+export type NaranjoAnswers = (YNU | null)[]; // length 10; null = unanswered
 
 export function naranjoScore(answers: NaranjoAnswers): number {
   return NARANJO_QUESTIONS.reduce((s, item, i) => s + item[answers[i] ?? "unknown"], 0);
@@ -36,11 +36,11 @@ export function naranjoCategory(score: number): NaranjoCategory {
 
 // ---------- WHO-UMC causality ----------
 export interface WhoUmcInput {
-  infoStatus: "sufficient" | "pending" | "insufficient"; // pending = more data awaited; insufficient = cannot be supplemented
-  temporalPlausible: YNU; // event/lab abnormality with plausible time relationship to drug intake
-  alternativeExplains: YNU; // disease or other drugs could explain
-  dechallengePositive: YNU; // response to withdrawal clinically plausible
-  rechallengeOrDefinite: YNU; // positive rechallenge OR pharmacologically/phenomenologically definitive event
+  infoStatus: "sufficient" | "pending" | "insufficient" | null; // null = unanswered
+  temporalPlausible: YNU | null;
+  alternativeExplains: YNU | null;
+  dechallengePositive: YNU | null;
+  rechallengeOrDefinite: YNU | null;
 }
 
 export type WhoCategory =
@@ -69,21 +69,26 @@ export function whoUmcCategory(i: WhoUmcInput): WhoCategory {
 
 // ---------- Modified Hartwig & Siegel severity ----------
 export interface HartwigInput {
-  treatmentChanged: boolean; // suspected drug held, discontinued or otherwise changed
-  antidoteOrTreatment: boolean; // antidote or other treatment required
-  prolongedStayOrAdmission: boolean; // increased LOS ≥1 day OR ADR was reason for admission
-  intensiveCare: boolean;
-  permanentHarm: boolean;
-  death: boolean;
+  treatmentChanged: CriterionAnswer;
+  antidoteOrTreatment: CriterionAnswer;
+  prolongedStayOrAdmission: CriterionAnswer;
+  intensiveCare: CriterionAnswer;
+  permanentHarm: CriterionAnswer;
+  death: CriterionAnswer;
 }
 
+/** Booleans are accepted only for compatibility with historic saved answers. */
+export type CriterionAnswer = boolean | YNU | null;
+export const isYes = (v: CriterionAnswer) => v === true || v === "yes";
+export const isNo = (v: CriterionAnswer) => v === false || v === "no";
+
 export function hartwigLevel(i: HartwigInput): number {
-  if (i.death) return 7;
-  if (i.permanentHarm) return 6;
-  if (i.intensiveCare) return 5;
-  if (i.prolongedStayOrAdmission) return 4;
-  if (i.antidoteOrTreatment) return 3;
-  if (i.treatmentChanged) return 2;
+  if (isYes(i.death)) return 7;
+  if (isYes(i.permanentHarm)) return 6;
+  if (isYes(i.intensiveCare)) return 5;
+  if (isYes(i.prolongedStayOrAdmission)) return 4;
+  if (isYes(i.antidoteOrTreatment)) return 3;
+  if (isYes(i.treatmentChanged)) return 2;
   return 1;
 }
 
@@ -109,32 +114,32 @@ export const SCHUMOCK_B = [
 ] as const;
 
 export interface SchumockInput {
-  a: boolean[];
-  b: boolean[];
+  a: CriterionAnswer[];
+  b: CriterionAnswer[];
 }
 
 export type Preventability = "Definitely preventable" | "Probably preventable" | "Not preventable";
 export function schumockCategory(i: SchumockInput): Preventability {
-  if (i.a.some(Boolean)) return "Definitely preventable";
-  if (i.b.some(Boolean)) return "Probably preventable";
+  if (i.a.some(isYes)) return "Definitely preventable";
+  if (i.b.some(isYes)) return "Probably preventable";
   return "Not preventable";
 }
 
 // ---------- Defaults ----------
-export const emptyNaranjo = (): NaranjoAnswers => Array(10).fill("unknown");
+export const emptyNaranjo = (): NaranjoAnswers => Array(10).fill(null);
 export const emptyWho = (): WhoUmcInput => ({
-  infoStatus: "sufficient",
-  temporalPlausible: "unknown",
-  alternativeExplains: "unknown",
-  dechallengePositive: "unknown",
-  rechallengeOrDefinite: "unknown",
+  infoStatus: null,
+  temporalPlausible: null,
+  alternativeExplains: null,
+  dechallengePositive: null,
+  rechallengeOrDefinite: null,
 });
 export const emptyHartwig = (): HartwigInput => ({
-  treatmentChanged: false,
-  antidoteOrTreatment: false,
-  prolongedStayOrAdmission: false,
-  intensiveCare: false,
-  permanentHarm: false,
-  death: false,
+  treatmentChanged: null,
+  antidoteOrTreatment: null,
+  prolongedStayOrAdmission: null,
+  intensiveCare: null,
+  permanentHarm: null,
+  death: null,
 });
-export const emptySchumock = (): SchumockInput => ({ a: [false, false, false, false], b: [false, false, false, false] });
+export const emptySchumock = (): SchumockInput => ({ a: [null, null, null, null], b: [null, null, null, null] });

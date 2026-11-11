@@ -1,4 +1,5 @@
 import type { AdrCase } from "./types";
+import { assessmentState, SCALES } from "./completion";
 import {
   hartwigLevel,
   hartwigSeverity,
@@ -21,21 +22,21 @@ export interface Derived {
 export function derive(c: AdrCase): Derived {
   const a = c.assessments;
   const d: Derived = { assessedCount: 0 };
-  if (a.naranjo) {
+  if (a.naranjo && assessmentState(a, "naranjo") === "Completed") {
     d.naranjoScore = naranjoScore(a.naranjo);
     d.naranjo = naranjoCategory(d.naranjoScore);
     d.assessedCount++;
   }
-  if (a.who) {
+  if (a.who && assessmentState(a, "who") === "Completed") {
     d.who = whoUmcCategory(a.who);
     d.assessedCount++;
   }
-  if (a.hartwig) {
+  if (a.hartwig && assessmentState(a, "hartwig") === "Completed") {
     d.hartwigLevel = hartwigLevel(a.hartwig);
     d.severity = hartwigSeverity(d.hartwigLevel);
     d.assessedCount++;
   }
-  if (a.schumock) {
+  if (a.schumock && assessmentState(a, "schumock") === "Completed") {
     d.preventability = schumockCategory(a.schumock);
     d.assessedCount++;
   }
@@ -44,7 +45,7 @@ export function derive(c: AdrCase): Derived {
 
 export function status(c: AdrCase) {
   const n = derive(c).assessedCount;
-  return n === 0 ? "Pending" : n < 4 ? "Partial" : "Assessed";
+  return n === 4 ? "Assessed" : n > 0 ? "Partial" : SCALES.some((s) => c.assessments[s]) ? "Incomplete" : "Pending";
 }
 
 export function countBy<T>(items: T[], key: (t: T) => string | undefined) {
@@ -107,6 +108,10 @@ export function flatRows(cases: AdrCase[]) {
       Severity: d.severity ?? "",
       Preventability: d.preventability ?? "",
       Status: status(c),
+      "WHO review status": assessmentState(c.assessments, "who"),
+      "Naranjo review status": assessmentState(c.assessments, "naranjo"),
+      "Hartwig review status": assessmentState(c.assessments, "hartwig"),
+      "Schumock review status": assessmentState(c.assessments, "schumock"),
     };
   });
 }

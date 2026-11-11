@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAdr } from "@/lib/adr/store";
 import { derive, status } from "@/lib/adr/derive";
+import { assessmentState } from "@/lib/adr/completion";
 import { Card, Empty, PageHeader, Pill, toneFor } from "@/components/adr/ui";
 
 export const Route = createFileRoute("/assessments")({
@@ -50,10 +51,10 @@ function Assessments() {
                       <p className="truncate text-xs text-muted-foreground">{c.drugs.map((x) => x.name).join(", ")}</p>
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      <Pill tone={toneFor(d.who)}>{d.who ?? "WHO —"}</Pill>
-                      <Pill tone={toneFor(d.naranjo)}>{d.naranjo ?? "Naranjo —"}</Pill>
-                      <Pill tone={toneFor(d.severity)}>{d.severity ?? "Severity —"}</Pill>
-                      <Pill tone={toneFor(d.preventability)}>{d.preventability ?? "Prev. —"}</Pill>
+                      <Pill tone={toneFor(d.who)}>{d.who ?? `WHO: ${assessmentState(c.assessments, "who")}`}</Pill>
+                      <Pill tone={toneFor(d.naranjo)}>{d.naranjo ?? `Naranjo: ${assessmentState(c.assessments, "naranjo")}`}</Pill>
+                      <Pill tone={toneFor(d.severity)}>{d.severity ?? `Severity: ${assessmentState(c.assessments, "hartwig")}`}</Pill>
+                      <Pill tone={toneFor(d.preventability)}>{d.preventability ?? `Prev.: ${assessmentState(c.assessments, "schumock")}`}</Pill>
                       <Pill tone={toneFor(status(c))}>{d.assessedCount}/4</Pill>
                     </div>
                   </Link>

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { AdrCase, Assessments, SuspectedDrug } from "./types";
+import { assessmentState, decodeAssessment, encodeAssessment, SCALES } from "./completion";
 import { buildDemoCases } from "./demo";
 import {
   hartwigLevel,
@@ -86,7 +87,10 @@ function toDrug(r: DrugRow): SuspectedDrug {
 export function rowToCase(r: CaseRow): AdrCase {
   const drugs = [...r.case_drugs].sort((a, b) => a.position - b.position);
   const assessments: Assessments = {};
-  for (const a of r.case_assessments) (assessments as Record<string, unknown>)[a.scale] = a.answers;
+  for (const a of r.case_assessments) {
+    const scale = SCALES.find((s) => s === a.scale);
+    if (scale) decodeAssessment(assessments, scale, a.answers);
+  }
   return {
     id: r.id, caseNumber: r.case_number, patientCode: r.patient_code, ageGroup: r.age_group as AdrCase["ageGroup"], sex: r.sex as AdrCase["sex"],
     setting: r.setting, department: r.department, reportDate: r.report_date, onsetDate: r.onset_date ?? "", reaction: r.reaction, soc: r.soc,
@@ -105,6 +109,13 @@ export function assessmentPayload(a: Assessments) {
   if (a.naranjo) { const s = naranjoScore(a.naranjo); out["naranjo"] = { answers: a.naranjo, result: naranjoCategory(s), score: s }; }
   if (a.hartwig) { const l = hartwigLevel(a.hartwig); out["hartwig"] = { answers: a.hartwig, result: hartwigSeverity(l), score: l }; }
   if (a.schumock) out["schumock"] = { answers: a.schumock, result: schumockCategory(a.schumock), score: null };
+  for (const scale of SCALES) {
+    const entry = out[scale];
+    if (!entry) continue;
+    entry.answers = encodeAssessment(a, scale);
+    const completion = assessmentState(a, scale);
+    if (completion !== "Completed") { entry.result = completion; entry.score = null; }
+  }
   return out;
 }
 
