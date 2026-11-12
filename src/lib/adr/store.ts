@@ -39,7 +39,8 @@ type State = {
   user: SessionUser | null;
 };
 
-const DEMO_KEY = "adr-insight:cases:demo";
+// Versioned so browsers holding older demo seeds reseed the completed teaching examples.
+const DEMO_KEY = "adr-insight:cases:demo:v2";
 const LEGACY_LOCAL_KEY = "adr-insight:cases:local";
 const MODE_KEY = "adr-insight:workspace";
 

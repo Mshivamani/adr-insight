@@ -80,3 +80,14 @@ describe("persistence and counts", () => {
     expect(assessmentPayload(a)["naranjo"]?.score).toBeNull();
   });
 });
+import { assessmentState as demoState, SCALES as DEMO_SCALES } from "@/lib/adr/completion";
+describe("demo seed assessments", () => {
+  it("every assessed demo case passes all four completion gates", () => {
+    const assessed = buildDemoCases().filter((c) => c.assessments.naranjo);
+    expect(assessed.length).toBeGreaterThan(15);
+    for (const c of assessed) for (const s of DEMO_SCALES) expect(demoState(c.assessments, s)).toBe("Completed");
+  });
+  it("no demo Naranjo worksheet is all Unknown", () => {
+    for (const c of buildDemoCases()) if (c.assessments.naranjo) expect(c.assessments.naranjo.every((v) => v === "unknown")).toBe(false);
+  });
+});

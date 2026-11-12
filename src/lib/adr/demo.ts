@@ -1,5 +1,47 @@
 import type { AdrCase, AgeGroup, Outcome, SuspectedDrug } from "./types";
 import type { YNU } from "./assessments";
+import type { Assessments } from "./types";
+import { HARTWIG_KEYS, requiredItems } from "./completion";
+
+/**
+ * FICTIONAL teaching profiles, one per template (same index as TEMPLATES).
+ * n = Naranjo answers (y/n/u), w = WHO alt/dechallenge/rechallenge (y/n/u),
+ * h = Hartwig treatmentChanged/antidote/admission (y/n), a/b = Schumock A/B (y/n).
+ * Results are computed by the existing scales, never stored.
+ */
+const PROFILES: { n: string; w: string; h: string; a: string; b: string }[] = [
+  { n: "yyyunuuunu", w: "nyu", h: "yyn", a: "nnnn", b: "nnnn" }, // rash: Probable / Probable / L3 / Not prev.
+  { n: "yyyuuuuynn", w: "nyu", h: "ynn", a: "nnnn", b: "nnnn" }, // nausea: Probable / Probable / L2
+  { n: "yyyunuunnn", w: "nyu", h: "ynn", a: "nnnn", b: "nnnn" }, // cough: Probable / Probable / L2
+  { n: "yyyuuunyny", w: "yyu", h: "yyn", a: "nnyn", b: "nnnn" }, // hypoglycaemia: Possible WHO / Definitely prev.
+  { n: "yyyuyuyuny", w: "yyu", h: "yyy", a: "nnny", b: "ynnn" }, // AKI: Possible WHO / L4 / Definitely prev.
+  { n: "yyyunuuuny", w: "nyu", h: "ynn", a: "nnnn", b: "ynnn" }, // liver enzymes: Probably prev.
+  { n: "nyuuyuuunn", w: "yuu", h: "nnn", a: "nnnn", b: "nnnn" }, // dizziness: Naranjo Possible / L1
+  { n: "yyyuuuuuny", w: "uyu", h: "yyy", a: "nnnn", b: "nnny" }, // GI bleed: L4 / Probably prev.
+  { n: "yyyunuuuyu", w: "nyu", h: "yyn", a: "ynnn", b: "nnnn" }, // urticaria: prior allergy -> Definitely prev.
+  { n: "yyyunuuyny", w: "nyu", h: "ynn", a: "nnnn", b: "nnnn" }, // bradycardia: Probable / L2
+  { n: "yyyuuuuuny", w: "uyu", h: "yyn", a: "nnnn", b: "ynnn" }, // thrombocytopenia: Probably prev.
+  { n: "yyyynuuunn", w: "nyy", h: "ynn", a: "nnnn", b: "nnnn" }, // myalgia: WHO Certain
+  { n: "yyyynuuyny", w: "nyy", h: "yyn", a: "nnnn", b: "ynnn" }, // hypokalaemia: Naranjo Definite / Certain
+  { n: "yyuunuuynu", w: "nuu", h: "ynn", a: "nnnn", b: "nnnn" }, // oedema: WHO Possible / L2
+];
+const ynu = (c: string): YNU => (c === "y" ? "yes" : c === "n" ? "no" : "unknown");
+const confirmed = (scale: "who" | "naranjo" | "hartwig" | "schumock") => ({ version: 2 as const, reviewed: requiredItems(scale), confirmed: true });
+
+function demoAssessments(i: number, serious: boolean, sequelae: boolean): Assessments {
+  const p = PROFILES[i % PROFILES.length]!;
+  const [alt, de, re] = [...p.w].map(ynu);
+  const h = [...p.h].map((c) => (c === "y" ? "yes" : "no") as YNU);
+  const hartwigVals: YNU[] = [h[0]!, h[1]!, serious ? "yes" : h[2]!, "no", sequelae ? "yes" : "no", "no"];
+  return {
+    naranjo: [...p.n].map(ynu),
+    who: { infoStatus: "sufficient", temporalPlausible: "yes", alternativeExplains: alt!, dechallengePositive: de!, rechallengeOrDefinite: re! },
+    hartwig: Object.fromEntries(HARTWIG_KEYS.map((k, j) => [k, hartwigVals[j]])) as unknown as NonNullable<Assessments["hartwig"]>,
+    schumock: { a: [...p.a].map(ynu), b: [...p.b].map(ynu) },
+    review: { who: confirmed("who"), naranjo: confirmed("naranjo"), hartwig: confirmed("hartwig"), schumock: confirmed("schumock") },
+  };
+}
+
 
 /** Deterministic, clearly FICTIONAL demo records for training and UI demonstration. */
 function rng(seed: number) {
@@ -30,6 +72,8 @@ const AGES: AgeGroup[] = ["18–44 y", "45–64 y", "65–74 y", "≥75 y", "12�
 const OUT: Outcome[] = ["Recovered", "Recovered", "Recovering", "Recovered", "Not recovered", "Unknown", "Recovered with sequelae"];
 const DEPTS = ["Internal Medicine", "Surgery", "Cardiology", "Nephrology", "Infectious Diseases", "Geriatrics"];
 
+/** Old random answers are still evaluated so the RNG sequence (dates, codes) stays stable. */
+const legacyDraws = (_unused: unknown) => undefined;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export function buildDemoCases(count = 26): AdrCase[] {
@@ -70,7 +114,7 @@ export function buildDemoCases(count = 26): AdrCase[] {
       drugs,
       notes: "FICTIONAL demo record for training. Not a real patient.",
       assessments: assessed
-        ? {
+        ? (legacyDraws({
             naranjo: [yn(0.7), "yes", yn(0.75), yn(0.15), r() > 0.5 ? "no" : "unknown", "unknown", "unknown", yn(0.3), yn(0.25), yn(0.5)],
             who: {
               infoStatus: "sufficient",
@@ -91,7 +135,7 @@ export function buildDemoCases(count = 26): AdrCase[] {
               a: [r() > 0.9, r() > 0.85, r() > 0.8, false],
               b: [r() > 0.8, drugs.length > 1 && r() > 0.5, r() > 0.9, r() > 0.85],
             },
-          }
+          }), demoAssessments(i, serious, outcome === "Recovered with sequelae"))
         : {},
       // Fictional PV follow-up / seriousness examples on a few demo cases (no random draws, so other demo values stay stable).
       ...(i % 6 === 0
