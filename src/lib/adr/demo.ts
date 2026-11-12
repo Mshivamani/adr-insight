@@ -93,6 +93,18 @@ export function buildDemoCases(count = 26): AdrCase[] {
             },
           }
         : {},
+      // Fictional PV follow-up / seriousness examples on a few demo cases (no random draws, so other demo values stay stable).
+      ...(i % 6 === 0
+        ? { seriousness: serious
+            ? { criteria: ["hospitalisation" as const], notSerious: false, evidence: "FICTIONAL demo: admitted for monitoring.", reviewer: "DEMO reviewer", reviewDate: iso(report) }
+            : { criteria: [], notSerious: true, evidence: "FICTIONAL demo: managed without admission.", reviewer: "DEMO reviewer", reviewDate: iso(report) } }
+        : {}),
+      followUps: i % 4 === 1
+        ? [
+            { id: `f${i}a`, date: iso(new Date(report.getTime() + 3 * 864e5)), status: "Improved" as const, treatmentChange: "FICTIONAL: suspected drug withdrawn", note: "Demo follow-up entry.", recordedAt: report.toISOString() },
+            { id: `f${i}b`, date: iso(new Date(report.getTime() + 10 * 864e5)), status: "Recovered" as const, treatmentChange: "", note: "Demo follow-up entry.", recordedAt: report.toISOString() },
+          ]
+        : [],
       createdAt: report.toISOString(),
       updatedAt: report.toISOString(),
     });

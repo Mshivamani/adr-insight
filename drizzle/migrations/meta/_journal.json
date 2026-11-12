@@ -22,6 +22,13 @@
       "when": 1794292974980,
       "tag": "0002_case_management_labs",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794461347761,
+      "tag": "0003_pv_followups_seriousness_brand",
+      "breakpoints": true
     }
   ]
 }

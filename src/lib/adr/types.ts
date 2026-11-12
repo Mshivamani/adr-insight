@@ -4,6 +4,7 @@ import type {
   SchumockInput,
   WhoUmcInput,
 } from "./assessments";
+import type { FollowUp, SeriousnessReview } from "./pvCapture";
 
 export type Sex = "Male" | "Female" | "Other" | "Not recorded";
 
@@ -52,6 +53,8 @@ export const ROUTES = ["Oral", "IV", "IM", "SC", "Topical", "Inhaled", "Other"] 
 export interface SuspectedDrug {
   id: string;
   name: string;
+  /** Brand name, only if recorded. Optional. */
+  brandName?: string;
   dose: string;
   route: string;
   frequency: string;
@@ -96,6 +99,10 @@ export interface AdrCase {
   /** Relevant laboratory findings. */
   labFindings?: string;
   assessments: Assessments;
+  /** Seriousness review (ICH criteria), separate from Hartwig severity. */
+  seriousness?: SeriousnessReview;
+  /** Dated follow-up entries; append-only. */
+  followUps?: FollowUp[];
   createdAt: string;
   updatedAt: string;
 }

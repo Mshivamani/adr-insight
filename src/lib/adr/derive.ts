@@ -1,3 +1,4 @@
+import { criterionLabel, seriousnessState, sortFollowUps } from "./pvCapture";
 import type { AdrCase } from "./types";
 import { assessmentState, SCALES } from "./completion";
 import {
@@ -94,10 +95,13 @@ export function flatRows(cases: AdrCase[]) {
       "Onset date": c.onsetDate,
       Reaction: c.reaction,
       SOC: c.soc,
-      Serious: c.serious ? "Yes" : "No",
+      "Initial serious flag": c.serious ? "Yes" : "No",
+      "Seriousness review": seriousnessState(c.seriousness, c.serious),
+      "Seriousness criteria": (c.seriousness?.criteria ?? []).map(criterionLabel).join("; "),
       Outcome: c.outcome,
       "Suspected drugs": c.drugs.map((x) => `${x.name} ${x.dose} ${x.route}`.trim()).join("; "),
-      "Concomitant drugs": (c.concomitant ?? []).map((x) => `${x.name} ${x.dose} ${x.route}`.trim()).join("; "),
+      "Concomitant drugs": (c.concomitant ?? []).map((x) => `${x.name}${x.brandName ? ` (${x.brandName})` : ""} ${x.dose} ${x.route}`.trim()).join("; "),
+      "Follow-ups": sortFollowUps(c.followUps ?? []).map((f) => `${f.date}: ${f.status}`).join("; "),
       "Relevant history": c.history ?? "",
       Management: c.management ?? "",
       "Lab findings": c.labFindings ?? "",

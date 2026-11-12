@@ -4,6 +4,7 @@ import type { Json } from "@/integrations/supabase/types";
 import type { AdrCase, Assessments, SuspectedDrug } from "./types";
 import { assessmentState, decodeAssessment, encodeAssessment, SCALES } from "./completion";
 import { buildDemoCases } from "./demo";
+import type { FollowUp, FollowUpStatus, SeriousCriterion, SeriousnessReview } from "./pvCapture";
 import {
   hartwigLevel,
   hartwigSeverity,
@@ -70,18 +71,36 @@ function writeDemo(cases: AdrCase[]) {
   set({ cases });
 }
 
+/** Case edits never replace follow-ups or the seriousness review, which are saved separately. */
+export function keepPv(edited: AdrCase, stored: AdrCase): AdrCase {
+  const { seriousness: _s, followUps: _f, ...rest } = edited;
+  return { ...rest, ...(stored.seriousness ? { seriousness: stored.seriousness } : {}), followUps: stored.followUps ?? [] };
+}
+
 /* ---------------- cloud (database) ---------------- */
 
-type DrugRow = { id: string; role: string; position: number; name: string; dose: string; route: string; frequency: string; indication: string; start_date: string | null; stop_date: string | null; action: string };
+type DrugRow = { id: string; role: string; position: number; name: string; brand_name?: string; dose: string; route: string; frequency: string; indication: string; start_date: string | null; stop_date: string | null; action: string };
 type AssessRow = { scale: string; answers: Json };
 type CaseRow = {
   id: string; case_number: string; patient_code: string; age_group: string; sex: string; setting: string; department: string;
   report_date: string; onset_date: string | null; reaction: string; soc: string; serious: boolean; outcome: string; notes: string; management?: string; lab_findings?: string; history?: string;
   created_at: string; updated_at: string; case_drugs: DrugRow[]; case_assessments: AssessRow[];
+  case_followups?: FollowUpRow[]; case_seriousness?: SeriousRow | SeriousRow[] | null;
 };
+type FollowUpRow = { id: string; followup_date: string; status: string; treatment_change: string; note: string; created_at: string };
+type SeriousRow = { criteria: string[]; not_serious: boolean; evidence: string; reviewer: string; review_date: string | null };
+
+function toFollowUp(r: FollowUpRow): FollowUp {
+  return { id: r.id, date: r.followup_date, status: r.status as FollowUpStatus, treatmentChange: r.treatment_change, note: r.note, recordedAt: r.created_at };
+}
+function toSeriousness(r: SeriousRow | SeriousRow[] | null | undefined): SeriousnessReview | undefined {
+  const row = Array.isArray(r) ? r[0] : r;
+  if (!row) return undefined;
+  return { criteria: row.criteria as SeriousCriterion[], notSerious: row.not_serious, evidence: row.evidence, reviewer: row.reviewer, reviewDate: row.review_date ?? "" };
+}
 
 function toDrug(r: DrugRow): SuspectedDrug {
-  return { id: r.id, name: r.name, dose: r.dose, route: r.route, frequency: r.frequency, indication: r.indication, startDate: r.start_date ?? "", stopDate: r.stop_date ?? "", action: r.action as SuspectedDrug["action"] };
+  return { id: r.id, name: r.name, brandName: r.brand_name ?? "", dose: r.dose, route: r.route, frequency: r.frequency, indication: r.indication, startDate: r.start_date ?? "", stopDate: r.stop_date ?? "", action: r.action as SuspectedDrug["action"] };
 }
 
 export function rowToCase(r: CaseRow): AdrCase {
@@ -99,6 +118,8 @@ export function rowToCase(r: CaseRow): AdrCase {
     drugs: drugs.filter((d) => d.role === "suspect").map(toDrug),
     concomitant: drugs.filter((d) => d.role === "concomitant").map(toDrug),
     assessments, createdAt: r.created_at, updatedAt: r.updated_at,
+    followUps: (r.case_followups ?? []).map(toFollowUp),
+    ...(toSeriousness(r.case_seriousness) ? { seriousness: toSeriousness(r.case_seriousness) as SeriousnessReview } : {}),
   };
 }
 
@@ -144,7 +165,7 @@ async function loadCloud() {
   set({ loading: true, error: null });
   const { data, error } = await supabase
     .from("adr_cases")
-    .select("*, case_drugs(*), case_assessments(scale, answers)")
+    .select("*, case_drugs(*), case_assessments(scale, answers), case_followups(*), case_seriousness(*)")
     .order("report_date", { ascending: false })
     .limit(5000);
   if (state.workspace !== "cloud") return;
@@ -200,11 +221,34 @@ export const adrStore = {
   async upsert(c: AdrCase) {
     if (state.workspace === "demo") {
       const exists = state.cases.some((x) => x.id === c.id);
-      writeDemo(exists ? state.cases.map((x) => (x.id === c.id ? c : x)) : [c, ...state.cases]);
+      writeDemo(exists ? state.cases.map((x) => (x.id === c.id ? keepPv(c, x) : x)) : [c, ...state.cases]);
       return;
     }
     if (!state.user) throw new Error("Please sign in to save records.");
     const { error } = await supabase.rpc("save_adr_case", { p: casePayload(c) as unknown as Json });
+    if (error) throw new Error(friendly(error.message));
+    await loadCloud();
+  },
+  /** Seriousness review is saved on its own, so case edits never overwrite it. */
+  async saveSeriousness(caseId: string, s: SeriousnessReview) {
+    if (state.workspace === "demo") { writeDemo(state.cases.map((x) => (x.id === caseId ? { ...x, seriousness: s } : x))); return; }
+    if (!state.user) throw new Error("Please sign in to save records.");
+    const { error } = await supabase.from("case_seriousness").upsert(
+      { case_id: caseId, criteria: s.criteria, not_serious: s.notSerious, evidence: s.evidence, reviewer: s.reviewer, review_date: s.reviewDate },
+      { onConflict: "case_id" },
+    );
+    if (error) throw new Error(friendly(error.message));
+    await loadCloud();
+  },
+  /** Follow-ups are append-only: a new row each time, never an update. */
+  async addFollowUp(caseId: string, f: Omit<FollowUp, "id" | "recordedAt">) {
+    if (state.workspace === "demo") {
+      const entry: FollowUp = { ...f, id: uid(), recordedAt: new Date().toISOString() };
+      writeDemo(state.cases.map((x) => (x.id === caseId ? { ...x, followUps: [...(x.followUps ?? []), entry] } : x)));
+      return;
+    }
+    if (!state.user) throw new Error("Please sign in to save records.");
+    const { error } = await supabase.from("case_followups").insert({ case_id: caseId, followup_date: f.date, status: f.status, treatment_change: f.treatmentChange, note: f.note });
     if (error) throw new Error(friendly(error.message));
     await loadCloud();
   },

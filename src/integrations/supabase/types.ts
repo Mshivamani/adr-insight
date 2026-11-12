@@ -180,6 +180,7 @@ export type Database = {
       case_drugs: {
         Row: {
           action: string
+          brand_name: string
           case_id: string
           created_at: string
           dose: string
@@ -196,6 +197,7 @@ export type Database = {
         }
         Insert: {
           action?: string
+          brand_name?: string
           case_id: string
           created_at?: string
           dose?: string
@@ -212,6 +214,7 @@ export type Database = {
         }
         Update: {
           action?: string
+          brand_name?: string
           case_id?: string
           created_at?: string
           dose?: string
@@ -231,6 +234,94 @@ export type Database = {
             foreignKeyName: "case_drugs_case_id_fkey"
             columns: ["case_id"]
             isOneToOne: false
+            referencedRelation: "adr_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_followups: {
+        Row: {
+          case_id: string
+          created_at: string
+          followup_date: string
+          id: string
+          note: string
+          recorded_by: string | null
+          status: string
+          treatment_change: string
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          followup_date: string
+          id?: string
+          note?: string
+          recorded_by?: string | null
+          status: string
+          treatment_change?: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          followup_date?: string
+          id?: string
+          note?: string
+          recorded_by?: string | null
+          status?: string
+          treatment_change?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_followups_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "adr_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_seriousness: {
+        Row: {
+          case_id: string
+          created_at: string
+          criteria: string[]
+          evidence: string
+          id: string
+          not_serious: boolean
+          review_date: string | null
+          reviewed_by: string | null
+          reviewer: string
+          updated_at: string
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          criteria?: string[]
+          evidence?: string
+          id?: string
+          not_serious?: boolean
+          review_date?: string | null
+          reviewed_by?: string | null
+          reviewer?: string
+          updated_at?: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          criteria?: string[]
+          evidence?: string
+          id?: string
+          not_serious?: boolean
+          review_date?: string | null
+          reviewed_by?: string | null
+          reviewer?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_seriousness_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: true
             referencedRelation: "adr_cases"
             referencedColumns: ["id"]
           },

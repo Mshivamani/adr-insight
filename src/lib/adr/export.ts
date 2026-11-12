@@ -87,8 +87,8 @@ export async function exportPdf(cases: AdrCase[], opts: { title: string; demo: b
   doc.addPage();
   autoTable(doc, {
     startY: 14,
-    head: [["Case", "Patient code", "Age", "Sex", "Reaction", "Drugs", "Serious", "WHO-UMC", "Naranjo", "Severity", "Preventability"]],
-    body: rows.map((r) => [r["Case No"], r["Patient code"], r["Age group"], r.Sex, r.Reaction, r["Suspected drugs"], r.Serious, r["WHO-UMC"] || r["WHO review status"], r.Naranjo || r["Naranjo review status"], r.Severity || r["Hartwig review status"], r.Preventability || r["Schumock review status"]]),
+    head: [["Case", "Patient code", "Age", "Sex", "Reaction", "Drugs", "Seriousness", "WHO-UMC", "Naranjo", "Severity", "Preventability"]],
+    body: rows.map((r) => [r["Case No"], r["Patient code"], r["Age group"], r.Sex, r.Reaction, r["Suspected drugs"], r["Seriousness review"], r["WHO-UMC"] || r["WHO review status"], r.Naranjo || r["Naranjo review status"], r.Severity || r["Hartwig review status"], r.Preventability || r["Schumock review status"]]),
     styles: { fontSize: 7 },
     headStyles: { fillColor: [42, 118, 190] },
   });

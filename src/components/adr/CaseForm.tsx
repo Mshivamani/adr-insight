@@ -5,12 +5,11 @@ import { toast } from "sonner";
 import { AGE_GROUPS, DRUG_ACTIONS, OUTCOMES, ROUTES, SETTINGS, SOC, type AdrCase, type SuspectedDrug } from "@/lib/adr/types";
 import { adrStore, newPatientCode, nextCaseNumber, uid, useAdr } from "@/lib/adr/store";
 import { Card, PrivacyNote } from "./ui";
+import { IDENTIFIER_PATTERNS } from "@/lib/adr/pvCapture";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyDrug = (): SuspectedDrug => ({ id: uid(), name: "", dose: "", route: "Oral", frequency: "", indication: "", startDate: "", stopDate: "", action: "Unknown" });
 
-// Simple heuristics to flag likely direct identifiers in free text.
-const IDENTIFIER_PATTERNS = [/\b\d{7,}\b/, /@\w+\.\w+/, /\+?\d[\d\s-]{8,}\d/, /\b(mr|mrs|ms|miss)\.?\s+[A-Z]/i];
 
 export function CaseForm({ initial }: { initial?: AdrCase }) {
   const { cases, workspace } = useAdr();
@@ -120,7 +119,7 @@ export function CaseForm({ initial }: { initial?: AdrCase }) {
             <select className="field" value={c.outcome} onChange={(e) => set("outcome", e.target.value as AdrCase["outcome"])}>{OUTCOMES.map((a) => <option key={a}>{a}</option>)}</select></div>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" checked={c.serious} onChange={(e) => set("serious", e.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
-            Serious (death, life-threatening, hospitalisation/prolongation, disability, congenital anomaly, or medically important)
+            Initial serious flag (death, life-threatening, hospitalisation/prolongation, disability, congenital anomaly, or medically important) — the formal criteria are recorded in the Seriousness review on the case page
           </label>
         </div>
       </Card>
@@ -152,12 +151,16 @@ export function CaseForm({ initial }: { initial?: AdrCase }) {
         {(c.concomitant ?? []).length === 0 ? <p className="text-xs text-muted-foreground">None recorded. Add other drugs the patient was taking that are not suspected.</p> : (
           <div className="space-y-2">
             {(c.concomitant ?? []).map((d) => (
-              <div key={d.id} className="grid items-end gap-2 rounded-xl border bg-secondary/40 p-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+              <div key={d.id} className="grid items-end gap-2 rounded-xl border bg-secondary/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div><label className="label-sm">Generic name</label><input className="field" value={d.name} onChange={(e) => setCon(d.id, { name: e.target.value })} maxLength={80} /></div>
                 <div><label className="label-sm">Dose</label><input className="field" value={d.dose} onChange={(e) => setCon(d.id, { dose: e.target.value })} maxLength={40} /></div>
                 <div><label className="label-sm">Route</label><select className="field" value={d.route} onChange={(e) => setCon(d.id, { route: e.target.value })}>{ROUTES.map((r) => <option key={r}>{r}</option>)}</select></div>
                 <div><label className="label-sm">Frequency</label><input className="field" value={d.frequency} onChange={(e) => setCon(d.id, { frequency: e.target.value })} maxLength={40} /></div>
-                <button type="button" aria-label="Remove medication" className="mb-2 text-destructive" onClick={() => set("concomitant", (c.concomitant ?? []).filter((x) => x.id !== d.id))}><Trash2 className="h-4 w-4" /></button>
+                <div><label className="label-sm">Brand name (if recorded)</label><input className="field" value={d.brandName ?? ""} onChange={(e) => setCon(d.id, { brandName: e.target.value })} maxLength={80} /></div>
+                <div><label className="label-sm">Indication (if documented)</label><input className="field" value={d.indication} onChange={(e) => setCon(d.id, { indication: e.target.value })} maxLength={80} /></div>
+                <div><label className="label-sm">Start date</label><input type="date" className="field" value={d.startDate} onChange={(e) => setCon(d.id, { startDate: e.target.value })} /></div>
+                <div><label className="label-sm">Stop date</label><input type="date" className="field" value={d.stopDate} onChange={(e) => setCon(d.id, { stopDate: e.target.value })} /></div>
+                <button type="button" aria-label="Remove medication" className="mb-2 justify-self-start text-destructive" onClick={() => set("concomitant", (c.concomitant ?? []).filter((x) => x.id !== d.id))}><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
           </div>

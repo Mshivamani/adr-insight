@@ -10,6 +10,9 @@ import { Worksheets } from "@/components/adr/Worksheets";
 import { useExport } from "@/lib/adr/useExport";
 import { AiAssistant } from "@/components/adr/AiAssistant";
 import { useState } from "react";
+import { SeriousnessPanel } from "@/components/adr/SeriousnessPanel";
+import { FollowUps } from "@/components/adr/FollowUps";
+import { seriousnessState } from "@/lib/adr/pvCapture";
 
 export const Route = createFileRoute("/cases/$id")({
   head: () => ({
@@ -59,7 +62,7 @@ function CaseDetail() {
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {c.serious ? <Pill tone="danger">Serious</Pill> : <Pill>Non-serious</Pill>}
+        {(() => { const s = seriousnessState(c.seriousness, c.serious); return <Pill tone={s === "Serious" ? "danger" : s === "Needs criteria review" ? "warning" : s === "Not serious" ? "success" : "muted"}>Seriousness: {s}</Pill>; })()}
         <Pill tone={toneFor(d.who)}>WHO-UMC: {d.who ?? assessmentState(c.assessments, "who")}</Pill>
         <Pill tone={toneFor(d.naranjo)}>Naranjo: {d.naranjo ? `${d.naranjo} (${d.naranjoScore})` : assessmentState(c.assessments, "naranjo")}</Pill>
         <Pill tone={toneFor(d.severity)}>Severity: {d.severity ? `${d.severity} (L${d.hartwigLevel})` : assessmentState(c.assessments, "hartwig")}</Pill>
@@ -83,6 +86,7 @@ function CaseDetail() {
             ))}
           </Card>
           <Card title={`Suspected drugs (${c.drugs.length})`}>
+            <p className="mb-2 text-xs text-muted-foreground">Drugs suspected of causing this reaction.</p>
             <ul className="space-y-2">
               {c.drugs.map((x) => (
                 <li key={x.id} className="rounded-lg bg-secondary/50 p-2 text-xs">
@@ -95,11 +99,23 @@ function CaseDetail() {
           </Card>
           <Card title={`Concomitant medications (${(c.concomitant ?? []).length})`}>
             {(c.concomitant ?? []).length === 0 ? <p className="text-xs text-muted-foreground">None recorded.</p> : (
-              <ul className="space-y-1 text-sm">{(c.concomitant ?? []).map((x) => <li key={x.id}>{x.name} <span className="text-muted-foreground">{x.dose} {x.route} {x.frequency}</span></li>)}</ul>
+              <>
+                <p className="mb-2 text-xs text-muted-foreground">Other medicines the patient was taking; not suspected. No interaction is implied.</p>
+                <ul className="space-y-2">{(c.concomitant ?? []).map((x) => (
+                  <li key={x.id} className="rounded-lg bg-secondary/50 p-2 text-xs">
+                    <p className="text-sm font-semibold">{x.name}{x.brandName ? <span className="font-normal"> ({x.brandName})</span> : null} <span className="font-normal text-muted-foreground">{x.dose} {x.route} {x.frequency}</span></p>
+                    {x.indication && <p>{x.indication}</p>}
+                    {(x.startDate || x.stopDate) && <p className="text-muted-foreground">{x.startDate || "?"} → {x.stopDate || "ongoing"}</p>}
+                  </li>))}</ul>
+              </>
             )}
           </Card>
         </div>
         <div className="space-y-4 lg:col-span-2">
+          <div className="grid gap-4 md:grid-cols-2">
+            <SeriousnessPanel key={`s-${c.id}-${c.updatedAt}-${c.seriousness?.reviewDate ?? ""}`} c={c} />
+            <FollowUps c={c} />
+          </div>
           <Card title="Assessment worksheets">
             <Worksheets key={c.id + c.updatedAt} c={c} />
           </Card>
