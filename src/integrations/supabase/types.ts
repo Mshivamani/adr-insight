@@ -38,6 +38,7 @@ export type Database = {
           soc: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age_group?: string
           case_number: string
@@ -107,6 +108,7 @@ export type Database = {
           record_id: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           case_id?: string | null
@@ -135,7 +137,7 @@ export type Database = {
       }
       case_assessments: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           assessed_by: string | null
           case_id: string
           created_at: string
@@ -145,8 +147,9 @@ export type Database = {
           score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          answers: Json
+          answers: NonNullable<Json>
           assessed_by?: string | null
           case_id: string
           created_at?: string
@@ -157,7 +160,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           assessed_by?: string | null
           case_id?: string
           created_at?: string
@@ -195,6 +198,7 @@ export type Database = {
           stop_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           action?: string
           brand_name?: string
@@ -250,6 +254,7 @@ export type Database = {
           status: string
           treatment_change: string
         }
+        ComputedFields: never
         Insert: {
           case_id: string
           created_at?: string
@@ -293,6 +298,7 @@ export type Database = {
           reviewer: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           case_id: string
           created_at?: string
@@ -334,6 +340,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -359,6 +366,7 @@ export type Database = {
           reviewed_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approval_status?: string
           created_at?: string
@@ -396,6 +404,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -425,7 +434,7 @@ export type Database = {
         Returns: boolean
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
-      my_institution: { Args: never; Returns: string }
+      my_institution: { Args: Record<PropertyKey, never>; Returns: string }
       save_adr_case: { Args: { p: Json }; Returns: string }
       set_user_approval: {
         Args: { _status: string; _user_id: string }
