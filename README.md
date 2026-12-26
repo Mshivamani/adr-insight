@@ -1,26 +1,80 @@
-#ADR Insight
+ ADR Insight
 
-Build ADR Insight, a professional Pharmacovigilance & Clinical Research web application, using the dashboard screenshot attached in this conversation as the visual reference. Prioritize a close visual match: airy pale icy-blue background, white rounded analytics cards, slim left sidebar, top search/profile bar, compact KPI cards, donut and trend charts, and recent ADR cases. Make it mobile-first and responsive. Build functional navigation, ADR registration with anonymized patient codes and multiple suspected drugs, searchable/filterable case management, data-derived dashboard and reports, assessment worksheets (WHO-UMC, Naranjo, Hartwig–Siegel, Schumock–Thornton with transparent validated logic), CSV/XLSX exports, PDF report generation, and a separate Demo Mode with 20–30 clearly fictional records and reset. Use React + TypeScript, Tailwind, Recharts, Lucide and reusable components. Add real Supabase authentication/database/RLS if supported and configured; otherwise clearly label demo mode and do not fake production auth or persistence. No fake analytics, decorative buttons, or fabricated research conclusions. Minimize patient data, never collect direct identifiers, include privacy/ethics reminders and footer: “ADR Insight | Pharm.D Research Project | Educational and Research Use Only”. Inspect and upgrade the supplied existing ADR Insight HTML if available in project context; preserve its existing identity and working features rather than making a generic hospital template. Explain remaining setup requirements.
+Pharmacovigilance & Clinical Research Management System
 
-This project was built with [Lovable](https://lovable.dev).
+ADR Insight is a web-based pharmacovigilance application designed to support the documentation, assessment, monitoring and reporting of Adverse Drug Reactions (ADRs).
 
-**Live app**: https://adr-insight.lovable.app
+The project explores how digital tools can support pharmacovigilance workflows and improve the organization of adverse drug reaction information.
 
-## Build with Lovable
+Live Application: https://adr-insight.lovable.app
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/53264345-df08-4941-875f-ef44e4f48aec).
+Project Overview
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+ADR Insight aims to provide an organized digital workspace for ADR documentation and pharmacovigilance-related activities.
 
-## Development
+Key Features
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- ADR registration and case documentation
+- Patient and suspected drug information management
+- Adverse reaction assessment
+- WHO-UMC causality assessment
+- Naranjo scale
+- Hartwig-Siegel severity assessment
+- Schumock-Thornton preventability assessment
+- ADR case management
+- Reports and analytics
+- CSV/XLSX data export
+- PDF report generation
+- Educational demonstration mode with fictional records
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+Feature availability and validation should be confirmed in the live application.
+
+Aim
+
+To develop a web-based pharmacovigilance management application that facilitates structured ADR documentation, assessment and reporting for educational and research purposes.
+
+Objectives
+
+1. To develop a structured ADR registration system.
+2. To organize patient, drug and reaction-related information.
+3. To incorporate established ADR assessment methods.
+4. To facilitate ADR case documentation and monitoring.
+5. To provide reporting and data export capabilities.
+6. To explore the role of digital technology in pharmacovigilance.
+
+Technology Stack
+
+- Frontend: React and TypeScript
+- Styling: Tailwind CSS
+- UI Components: shadcn/ui and Lucide
+- Charts: Recharts
+- Development Platform: Lovable
+- Backend / Database: Supabase (where configured)
+
+Clinical Relevance
+
+Pharmacovigilance plays an important role in identifying, assessing and preventing adverse drug reactions.
+
+ADR Insight is an educational and research-oriented software project exploring the application of digital technology in pharmacovigilance workflows.
+
+Project Information
+
+- Project Name: ADR Insight
+- Domain: Clinical Pharmacy and Pharmacovigilance
+- Project Type: Web Application
+- Intended Use: Educational and Research Use Only
+- Development: Independently developed using Lovable
+
+Important Notice
+
+This application is intended for educational and research purposes only. Demonstration records are fictional. It is not intended to replace professional clinical judgment, institutional pharmacovigilance systems or official ADR reporting channels.
+
+Do not enter identifiable patient information without appropriate institutional authorization, ethics approval and security safeguards.
+
+Live Demo
+
+https://adr-insight.lovable.app
+
+---
+
+ADR Insight | Pharm.D Research Project | Educational and Research Use Only
