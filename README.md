@@ -78,3 +78,19 @@ https://adr-insight.lovable.app
 ---
 
 ADR Insight | Pharm.D Research Project | Educational and Research Use Only
+## Application Screenshots
+
+### 1. Dashboard
+![Dashboard](screenshots/Screenshot_2026_1227_174730.jpg)
+
+### 2. Case Management
+![Case Management](screenshots/Screenshot_2026_1227_174748.jpg)
+
+### 3. ADR Registration
+![ADR Registration](screenshots/Screenshot_2026_1227_174806.jpg)
+
+### 4. Assessment Worksheets
+![Assessment Worksheets](screenshots/Screenshot_2026_1227_174821.jpg)
+
+### 5. Reports & Analytics
+![Reports](screenshots/Screenshot_2026_1227_174840.jpg)
