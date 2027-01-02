@@ -29,10 +29,11 @@ const NAV = [
 
 function NavList({ onNavigate, compact }: { onNavigate?: () => void; compact?: boolean }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const { user } = useAdr();
-  const items = user?.roles.includes("admin")
-    ? [...NAV, { to: "/admin", label: "User approvals", icon: UserCheck } as const]
-    : NAV;
+  const { user, workspace } = useAdr();
+  const items = [
+    ...NAV.filter(({ to }) => !(workspace === "demo" && to === "/cases/new")),
+    ...(user?.roles.includes("admin") ? [{ to: "/admin", label: "User approvals", icon: UserCheck } as const] : []),
+  ];
   return (
     <nav className="flex flex-col gap-1">
       {items.map(({ to, label, icon: Icon }) => {

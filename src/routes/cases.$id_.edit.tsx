@@ -17,10 +17,11 @@ export const Route = createFileRoute("/cases/$id_/edit")({
 
 function EditCase() {
   const { id } = Route.useParams();
-  const { cases, ready } = useAdr();
+  const { cases, ready, workspace } = useAdr();
   if (!ready) return null;
   const c = cases.find((x) => x.id === id);
   if (!c) return <Empty>Case not found in this workspace. <Link to="/cases" className="text-primary">Back to cases</Link></Empty>;
+  if (workspace === "demo") return <Empty>Demo Mode is read-only. Switch to Saved records to edit a case.</Empty>;
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title={`Edit ${c.caseNumber}`} />

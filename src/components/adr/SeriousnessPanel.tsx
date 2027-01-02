@@ -8,7 +8,7 @@ import { Card, Pill } from "./ui";
 const today = () => new Date().toISOString().slice(0, 10);
 const toneOf = (s: string) => (s === "Serious" ? "danger" : s === "Not serious" ? "success" : s === "Needs criteria review" ? "warning" : "muted");
 
-export function SeriousnessPanel({ c }: { c: AdrCase }) {
+export function SeriousnessPanel({ c, readOnly = false }: { c: AdrCase; readOnly?: boolean }) {
   const { user } = useAdr();
   const st = seriousnessState(c.seriousness, c.serious);
   const [editing, setEditing] = useState(false);
@@ -26,7 +26,7 @@ export function SeriousnessPanel({ c }: { c: AdrCase }) {
   }
 
   return (
-    <Card title="Seriousness review" action={!editing && <button type="button" className="btn btn-ghost py-1.5 text-xs" onClick={() => setEditing(true)}>{c.seriousness ? "Revise" : "Review"}</button>}>
+    <Card title="Seriousness review" action={!readOnly && !editing && <button type="button" className="btn btn-ghost py-1.5 text-xs" onClick={() => setEditing(true)}>{c.seriousness ? "Revise" : "Review"}</button>}>
       <p className="mb-2 text-xs text-muted-foreground">Regulatory seriousness criteria. Separate from Hartwig–Siegel severity and never filled in automatically.</p>
       <div className="mb-2"><Pill tone={toneOf(st)}>{st}</Pill></div>
       {st === "Needs criteria review" && <p className="mb-2 text-xs">This case has the initial “serious” flag but no criteria have been reviewed yet.</p>}
@@ -37,7 +37,7 @@ export function SeriousnessPanel({ c }: { c: AdrCase }) {
           <p className="text-xs text-muted-foreground">Reviewed by {c.seriousness.reviewer || "—"} on {c.seriousness.reviewDate || "—"}</p>
         </div>
       )}
-      {editing && (
+      {editing && !readOnly && (
         <div className="space-y-2">
           {SERIOUS_CRITERIA.map((x) => (
             <label key={x.key} className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={f.criteria.includes(x.key)} onChange={() => toggle(x.key)} />{x.label}</label>

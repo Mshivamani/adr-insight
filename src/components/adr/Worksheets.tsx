@@ -21,12 +21,12 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "schumock", label: "Schumock–Thornton" },
 ];
 
-function YnuPicker({ value, onChange, label }: { value: CriterionAnswer; onChange: (v: YNU) => void; label: string }) {
+function YnuPicker({ value, onChange, label, disabled = false }: { value: CriterionAnswer; onChange: (v: YNU) => void; label: string; disabled?: boolean }) {
   const selected = value === true ? "yes" : value === false ? "no" : value;
   return (
     <div role="group" aria-label={label} className="inline-flex shrink-0 rounded-lg border bg-secondary/50 p-0.5">
       {(["yes", "no", "unknown"] as YNU[]).map((v) => (
-        <Button key={v} type="button" variant="ghost" size="sm" aria-pressed={selected === v} onClick={() => onChange(v)}
+        <Button key={v} type="button" variant="ghost" size="sm" aria-pressed={selected === v} disabled={disabled} onClick={() => onChange(v)}
           className={cn("px-2.5 text-xs font-semibold capitalize", selected === v ? "bg-card text-primary shadow-sm" : "text-muted-foreground")}>
           {v === "unknown" ? "Unknown" : v}
         </Button>
@@ -35,11 +35,11 @@ function YnuPicker({ value, onChange, label }: { value: CriterionAnswer; onChang
   );
 }
 
-function Criterion({ value, onChange, children }: { value: CriterionAnswer; onChange: (v: YNU) => void; children: string }) {
+function Criterion({ value, onChange, children, disabled = false }: { value: CriterionAnswer; onChange: (v: YNU) => void; children: string; disabled?: boolean }) {
   return (
     <div className="flex flex-col gap-2 border-t py-2 sm:flex-row sm:items-center sm:justify-between">
       <span className="text-sm">{children}</span>
-      <YnuPicker label={children} value={value} onChange={onChange} />
+      <YnuPicker label={children} value={value} onChange={onChange} disabled={disabled} />
     </div>
   );
 }
@@ -54,7 +54,7 @@ function Result({ label, value, detail }: { label: string; value: string; detail
   );
 }
 
-export function Worksheets({ c }: { c: AdrCase }) {
+export function Worksheets({ c, readOnly = false }: { c: AdrCase; readOnly?: boolean }) {
   const [tab, setTab] = useState<Tab>("who");
   const [who, setWho] = useState<WhoUmcInput>(c.assessments.who ?? emptyWho());
   const [nar, setNar] = useState<NaranjoAnswers>(c.assessments.naranjo ?? emptyNaranjo());
@@ -74,6 +74,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const persist = async (assessments: AdrCase["assessments"], msg: string) => {
+    if (readOnly) return;
     if (saving) return;
     setSaving(true);
     try {
@@ -85,6 +86,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
     } finally { setSaving(false); }
   };
   const save = (complete: boolean) => {
+    if (readOnly) return;
     const draft = current(complete);
     if (complete && assessmentState(draft, tab) !== "Completed") return;
     // Only the active worksheet is changed; unopened worksheets stay absent.
@@ -92,6 +94,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
     void persist(assessments, complete ? "Completed assessment saved" : "Assessment draft saved");
   };
   const clear = (k: Tab) => {
+    if (readOnly) return;
     if (!confirm("Clear this saved assessment?")) return;
     const a = { ...c.assessments };
     delete a[k];
@@ -118,13 +121,14 @@ export function Worksheets({ c }: { c: AdrCase }) {
           </Button>
         ))}
       </div>
+      {readOnly && <p className="mb-3 rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning">Fictional Demo Mode is read-only. Assessment worksheets are shown for learning only.</p>}
 
       {tab === "who" && (
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">WHO-UMC system for standardised case causality assessment. Logic: insufficient info → Unassessable; awaiting data → Conditional; implausible timing → Unlikely; plausible timing + no alternative cause + positive dechallenge → Probable (+ rechallenge or definitive pharmacology → Certain); otherwise Possible.</p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-sm">Information status</span>
-            <select aria-label="Information status" className="field sm:w-64" value={reviews.who?.reviewed.includes("infoStatus") ? who.infoStatus ?? "" : ""} onChange={(e) => { mark("infoStatus"); setWho({ ...who, infoStatus: e.target.value === "" ? null : e.target.value as WhoUmcInput["infoStatus"] }); }}>
+            <select aria-label="Information status" className="field sm:w-64" disabled={readOnly} value={reviews.who?.reviewed.includes("infoStatus") ? who.infoStatus ?? "" : ""} onChange={(e) => { mark("infoStatus"); setWho({ ...who, infoStatus: e.target.value === "" ? null : e.target.value as WhoUmcInput["infoStatus"] }); }}>
               <option value="">Not reviewed</option>
               <option value="sufficient">Sufficient for assessment</option>
               <option value="pending">More data awaited</option>
@@ -139,7 +143,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
           ] as const).map(([k, q]) => (
             <div key={k} className="flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm">{q}</span>
-              <YnuPicker label={q} value={reviewedValue(k, who[k])} onChange={(v) => { mark(k); setWho({ ...who, [k]: v }); }} />
+              <YnuPicker label={q} value={reviewedValue(k, who[k])} disabled={readOnly} onChange={(v) => { mark(k); setWho({ ...who, [k]: v }); }} />
             </div>
           ))}
           <Result label="WHO-UMC category" value={eligible || completion === "Pending" || completion === "Unassessable" ? whoUmcCategory(who) : displayState} />
@@ -152,7 +156,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
           {NARANJO_QUESTIONS.map((item, i) => (
             <div key={i} className="flex flex-col gap-2 border-t pt-2 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm"><span className="font-semibold text-primary">{i + 1}.</span> {item.q} <span className="text-[11px] text-muted-foreground">(Y {item.yes >= 0 ? "+" : ""}{item.yes} / N {item.no >= 0 ? "+" : ""}{item.no} / ? 0)</span></span>
-              <YnuPicker label={`Naranjo question ${i + 1}`} value={reviewedValue(String(i), nar[i] ?? null)} onChange={(v) => { mark(String(i)); setNar(Array.from({ length: 10 }, (_, j) => j === i ? v : nar[j] ?? null)); }} />
+              <YnuPicker label={`Naranjo question ${i + 1}`} value={reviewedValue(String(i), nar[i] ?? null)} disabled={readOnly} onChange={(v) => { mark(String(i)); setNar(Array.from({ length: 10 }, (_, j) => j === i ? v : nar[j] ?? null)); }} />
             </div>
           ))}
           <Result label="Naranjo" value={eligible ? naranjoCategory(score) : displayState} detail={eligible ? `Total score ${score}` : "A final category requires reviewed answers beyond all Unknown."} />
@@ -162,7 +166,7 @@ export function Worksheets({ c }: { c: AdrCase }) {
       {tab === "hartwig" && (
         <div className="space-y-1">
           <p className="mb-2 text-xs text-muted-foreground">Modified Hartwig & Siegel severity. The highest level that applies is used. Levels 1–2 Mild · 3–4 Moderate · 5–7 Severe.</p>
-          {HARTWIG_KEYS.map((k, i) => <Criterion key={k} value={reviewedValue(k, hs[k])} onChange={(v) => { mark(k); setHs({ ...hs, [k]: v }); }}>{[
+          {HARTWIG_KEYS.map((k, i) => <Criterion key={k} value={reviewedValue(k, hs[k])} disabled={readOnly} onChange={(v) => { mark(k); setHs({ ...hs, [k]: v }); }}>{[
             "Suspected drug held, discontinued or otherwise changed (Level 2)",
             "Antidote or other treatment required (Level 3)",
             "Hospital stay increased ≥1 day, or ADR was the reason for admission (Level 4)",
@@ -178,21 +182,21 @@ export function Worksheets({ c }: { c: AdrCase }) {
         <div className="space-y-1">
           <p className="mb-2 text-xs text-muted-foreground">Modified Schumock & Thornton. Any “yes” in Section A → Definitely preventable; otherwise any “yes” in Section B → Probably preventable; else Not preventable. Confirm the item wording matches your approved study protocol.</p>
           <p className="text-xs font-bold text-primary">Section A — definitely preventable</p>
-          {SCHUMOCK_A.map((q, i) => <Criterion key={q} value={reviewedValue(`a${i}`, st.a[i] ?? null)} onChange={(v) => { mark(`a${i}`); setSt({ ...st, a: Array.from({ length: 4 }, (_, j) => j === i ? v : st.a[j] ?? null) }); }}>{q}</Criterion>)}
+          {SCHUMOCK_A.map((q, i) => <Criterion key={q} value={reviewedValue(`a${i}`, st.a[i] ?? null)} disabled={readOnly} onChange={(v) => { mark(`a${i}`); setSt({ ...st, a: Array.from({ length: 4 }, (_, j) => j === i ? v : st.a[j] ?? null) }); }}>{q}</Criterion>)}
           <p className="pt-2 text-xs font-bold text-primary">Section B — probably preventable</p>
-          {SCHUMOCK_B.map((q, i) => <Criterion key={q} value={reviewedValue(`b${i}`, st.b[i] ?? null)} onChange={(v) => { mark(`b${i}`); setSt({ ...st, b: Array.from({ length: 4 }, (_, j) => j === i ? v : st.b[j] ?? null) }); }}>{q}</Criterion>)}
+          {SCHUMOCK_B.map((q, i) => <Criterion key={q} value={reviewedValue(`b${i}`, st.b[i] ?? null)} disabled={readOnly} onChange={(v) => { mark(`b${i}`); setSt({ ...st, b: Array.from({ length: 4 }, (_, j) => j === i ? v : st.b[j] ?? null) }); }}>{q}</Criterion>)}
           <Result label="Preventability" value={eligible ? schumockCategory(st) : displayState} />
         </div>
       )}
 
       <label className="mt-4 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-soft p-3 text-xs">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--primary)]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--primary)]" checked={confirmed} disabled={readOnly} onChange={(e) => setConfirmed(e.target.checked)} />
         <span>I have reviewed every required item from the recorded clinical information and confirm this assessment as the assessing pharmacist/investigator.</span>
       </label>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
-        {saved(tab) && <Button variant="destructive" disabled={saving} onClick={() => clear(tab)}>Clear saved</Button>}
-        <Button variant="outline" disabled={saving || !touched} onClick={() => save(false)}>Save draft</Button>
-        <Button disabled={!confirmed || saving || !eligible} onClick={() => save(true)}>
+        {saved(tab) && <Button variant="destructive" disabled={readOnly || saving} onClick={() => clear(tab)}>Clear saved</Button>}
+        <Button variant="outline" disabled={readOnly || saving || !touched} onClick={() => save(false)}>Save draft</Button>
+        <Button disabled={readOnly || !confirmed || saving || !eligible} onClick={() => save(true)}>
           {saving ? "Saving…" : `Confirm & save ${TABS.find((t) => t.id === tab)?.label}`}
         </Button>
       </div>

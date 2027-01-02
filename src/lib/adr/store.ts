@@ -39,10 +39,11 @@ type State = {
   user: SessionUser | null;
 };
 
-// Versioned so browsers holding older demo seeds reseed the completed teaching examples.
-const DEMO_KEY = "adr-insight:cases:demo:v2";
+// Versioned to replace old editable demo lists with the 24-case read-only seed.
+const DEMO_KEY = "adr-insight:cases:demo:v3";
 const LEGACY_LOCAL_KEY = "adr-insight:cases:local";
 const MODE_KEY = "adr-insight:workspace";
+const DEMO_READ_ONLY_MESSAGE = "Demo Mode is read-only. Switch to Saved records to make changes.";
 
 const SERVER_STATE: State = { workspace: "demo", cases: [], ready: false, loading: false, error: null, authReady: false, user: null };
 let state: State = SERVER_STATE;
@@ -67,11 +68,6 @@ function readDemo(): AdrCase[] {
   localStorage.setItem(DEMO_KEY, JSON.stringify(seeded));
   return seeded;
 }
-function writeDemo(cases: AdrCase[]) {
-  localStorage.setItem(DEMO_KEY, JSON.stringify(cases));
-  set({ cases });
-}
-
 /** Case edits never replace follow-ups or the seriousness review, which are saved separately. */
 export function keepPv(edited: AdrCase, stored: AdrCase): AdrCase {
   const { seriousness: _s, followUps: _f, ...rest } = edited;
@@ -220,11 +216,7 @@ export const adrStore = {
   reload: () => (state.workspace === "cloud" ? loadCloud() : Promise.resolve()),
   /** Resolves only after the database confirms the write. Throws a readable Error otherwise. */
   async upsert(c: AdrCase) {
-    if (state.workspace === "demo") {
-      const exists = state.cases.some((x) => x.id === c.id);
-      writeDemo(exists ? state.cases.map((x) => (x.id === c.id ? keepPv(c, x) : x)) : [c, ...state.cases]);
-      return;
-    }
+    if (state.workspace === "demo") throw new Error(DEMO_READ_ONLY_MESSAGE);
     if (!state.user) throw new Error("Please sign in to save records.");
     const { error } = await supabase.rpc("save_adr_case", { p: casePayload(c) as unknown as Json });
     if (error) throw new Error(friendly(error.message));
@@ -232,7 +224,7 @@ export const adrStore = {
   },
   /** Seriousness review is saved on its own, so case edits never overwrite it. */
   async saveSeriousness(caseId: string, s: SeriousnessReview) {
-    if (state.workspace === "demo") { writeDemo(state.cases.map((x) => (x.id === caseId ? { ...x, seriousness: s } : x))); return; }
+    if (state.workspace === "demo") throw new Error(DEMO_READ_ONLY_MESSAGE);
     if (!state.user) throw new Error("Please sign in to save records.");
     const { error } = await supabase.from("case_seriousness").upsert(
       { case_id: caseId, criteria: s.criteria, not_serious: s.notSerious, evidence: s.evidence, reviewer: s.reviewer, review_date: s.reviewDate },
@@ -244,9 +236,9 @@ export const adrStore = {
   /** Follow-ups are append-only: a new row each time, never an update. */
   async addFollowUp(caseId: string, f: Omit<FollowUp, "id" | "recordedAt">) {
     if (state.workspace === "demo") {
-      const entry: FollowUp = { ...f, id: uid(), recordedAt: new Date().toISOString() };
-      writeDemo(state.cases.map((x) => (x.id === caseId ? { ...x, followUps: [...(x.followUps ?? []), entry] } : x)));
-      return;
+      void caseId;
+      void f;
+      throw new Error(DEMO_READ_ONLY_MESSAGE);
     }
     if (!state.user) throw new Error("Please sign in to save records.");
     const { error } = await supabase.from("case_followups").insert({ case_id: caseId, followup_date: f.date, status: f.status, treatment_change: f.treatmentChange, note: f.note });
@@ -254,15 +246,17 @@ export const adrStore = {
     await loadCloud();
   },
   async remove(id: string) {
-    if (state.workspace === "demo") { writeDemo(state.cases.filter((x) => x.id !== id)); return; }
+    if (state.workspace === "demo") {
+      void id;
+      throw new Error(DEMO_READ_ONLY_MESSAGE);
+    }
     const { data, error } = await supabase.from("adr_cases").delete().eq("id", id).select("id");
     if (error) throw new Error(friendly(error.message));
     if (!data?.length) throw new Error("The case was not deleted — it no longer exists or you do not have permission.");
     await loadCloud();
   },
   resetDemo() {
-    if (state.workspace !== "demo") return;
-    writeDemo(buildDemoCases());
+    if (state.workspace === "demo") throw new Error(DEMO_READ_ONLY_MESSAGE);
   },
   /** Cases left over from the earlier browser-only "local workspace". */
   legacyLocal(): AdrCase[] {

@@ -71,12 +71,13 @@ const CO_DRUGS = ["Paracetamol", "Omeprazole", "Aspirin", "Clopidogrel", "Warfar
 const AGES: AgeGroup[] = ["18–44 y", "45–64 y", "65–74 y", "≥75 y", "12–17 y"];
 const OUT: Outcome[] = ["Recovered", "Recovered", "Recovering", "Recovered", "Not recovered", "Unknown", "Recovered with sequelae"];
 const DEPTS = ["Internal Medicine", "Surgery", "Cardiology", "Nephrology", "Infectious Diseases", "Geriatrics"];
+export const DEMO_CASE_COUNT = 24;
 
 /** Old random answers are still evaluated so the RNG sequence (dates, codes) stays stable. */
 const legacyDraws = (_unused: unknown) => undefined;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-export function buildDemoCases(count = 26): AdrCase[] {
+export function buildDemoCases(count = DEMO_CASE_COUNT): AdrCase[] {
   const r = rng(20261026);
   const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length)] as T;
   const today = new Date();

@@ -9,14 +9,27 @@ import type { Assessments } from "@/lib/adr/types";
 const review = (a: Assessments, scale: Scale, confirmed = true): Assessments => ({ ...a, review: { ...a.review, [scale]: { version: 2, reviewed: requiredItems(scale), confirmed } } });
 const noHartwig = (): NonNullable<Assessments["hartwig"]> => ({ treatmentChanged: "no", antidoteOrTreatment: "no", prolongedStayOrAdmission: "no", intensiveCare: "no", permanentHarm: "no", death: "no" });
 const noSchumock = () => ({ a: [false, false, false, false], b: [false, false, false, false] });
+const legacyDemoCase = () => {
+  const c = buildDemoCases(1)[0];
+  if (!c) throw new Error("Missing legacy demo fixture");
+  return {
+    ...c,
+    assessments: {
+      who: { infoStatus: "sufficient" as const, temporalPlausible: "yes" as const, alternativeExplains: "no" as const, dechallengePositive: "no" as const, rechallengeOrDefinite: "unknown" as const },
+      naranjo: Array(10).fill("no"),
+      hartwig: noHartwig(),
+      schumock: noSchumock(),
+    },
+  };
+};
 
 describe("assessment review gates", () => {
   it.each(SCALES)("%s absent/default/legacy is not completed", (scale) => {
     expect(assessmentState({}, scale)).toBe("Not assessed");
     const defaults: Assessments = { who: emptyWho(), naranjo: emptyNaranjo(), hartwig: emptyHartwig(), schumock: emptySchumock() };
     expect(assessmentState(defaults, scale)).toBe("Incomplete");
-    const legacy = buildDemoCases(1)[0];
-    expect(assessmentState(legacy?.assessments ?? {}, scale)).toBe("Incomplete");
+    const legacy = legacyDemoCase();
+    expect(assessmentState(legacy.assessments, scale)).toBe("Incomplete");
     expect(assessmentState(review(defaults, scale), scale)).toBe("Incomplete");
   });
   it("Naranjo all Unknown is incomplete even after confirmation", () => {
@@ -52,8 +65,7 @@ describe("assessment review gates", () => {
 
 describe("persistence and counts", () => {
   it("round-trips completed and draft metadata through case-linked rows", () => {
-    const c = buildDemoCases(1)[0];
-    if (!c) throw new Error("Missing fixture");
+    const c = legacyDemoCase();
     const a = review(review({ naranjo: Array(10).fill("no"), hartwig: noHartwig() }, "naranjo"), "hartwig", false);
     const payload = assessmentPayload(a);
     const back = rowToCase({ id: c.id, case_number: c.caseNumber, patient_code: c.patientCode, age_group: c.ageGroup, sex: c.sex, setting: c.setting, department: c.department, report_date: c.reportDate, onset_date: c.onsetDate, reaction: c.reaction, soc: c.soc, serious: c.serious, outcome: c.outcome, notes: c.notes, created_at: c.createdAt, updated_at: c.updatedAt, case_drugs: [], case_assessments: JSON.parse(JSON.stringify(Object.entries(payload).map(([scale, v]) => ({ scale, answers: v.answers })))) });

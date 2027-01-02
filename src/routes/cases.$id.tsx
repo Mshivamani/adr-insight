@@ -51,15 +51,16 @@ function CaseDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-ghost" disabled={!!busy} onClick={() => run("pdf", () => exportPdf([c], { title: `ADR Case Report — ${c.caseNumber}`, demo: workspace === "demo", period: c.reportDate, prefix: workspace === "demo" ? "adr-insight-DEMO" : "adr-insight" }))}><FileDown className="h-4 w-4" /> {busy ? "Generating…" : "PDF"}</button>
-          <Link to="/cases/$id/edit" params={{ id: c.id }} className="btn btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>
-          <button className="btn btn-danger" disabled={deleting} onClick={async () => {
+          {workspace !== "demo" && <Link to="/cases/$id/edit" params={{ id: c.id }} className="btn btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>}
+          {workspace !== "demo" && <button className="btn btn-danger" disabled={deleting} onClick={async () => {
             if (!confirm(`Delete ${c.caseNumber}? This cannot be undone.`)) return;
             setDeleting(true);
             try { await adrStore.remove(c.id); toast.success("Case deleted"); void navigate({ to: "/cases" }); }
             catch (e) { toast.error(e instanceof Error ? e.message : "Could not delete the case."); setDeleting(false); }
-          }}><Trash2 className="h-4 w-4" /> {deleting ? "Deleting…" : "Delete"}</button>
+          }}><Trash2 className="h-4 w-4" /> {deleting ? "Deleting…" : "Delete"}</button>}
         </div>
       </div>
+      {workspace === "demo" && <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs font-medium text-warning">Fictional Demo Mode · Read-only. Case changes are available in Saved records after sign-in and approval.</p>}
 
       <div className="flex flex-wrap gap-1.5">
         {(() => { const s = seriousnessState(c.seriousness, c.serious); return <Pill tone={s === "Serious" ? "danger" : s === "Needs criteria review" ? "warning" : s === "Not serious" ? "success" : "muted"}>Seriousness: {s}</Pill>; })()}
@@ -113,11 +114,11 @@ function CaseDetail() {
         </div>
         <div className="space-y-4 lg:col-span-2">
           <div className="grid gap-4 md:grid-cols-2">
-            <SeriousnessPanel key={`s-${c.id}-${c.updatedAt}-${c.seriousness?.reviewDate ?? ""}`} c={c} />
-            <FollowUps c={c} />
+            <SeriousnessPanel key={`s-${c.id}-${c.updatedAt}-${c.seriousness?.reviewDate ?? ""}`} c={c} readOnly={workspace === "demo"} />
+            <FollowUps c={c} readOnly={workspace === "demo"} />
           </div>
           <Card title="Assessment worksheets">
-            <Worksheets key={c.id + c.updatedAt} c={c} />
+            <Worksheets key={c.id + c.updatedAt} c={c} readOnly={workspace === "demo"} />
           </Card>
           <AiAssistant c={c} />
         </div>

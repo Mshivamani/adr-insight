@@ -7,7 +7,7 @@ import { Card, Pill } from "./ui";
 
 const blank = () => ({ date: new Date().toISOString().slice(0, 10), status: "" as FollowUpStatus | "", treatmentChange: "", note: "" });
 
-export function FollowUps({ c }: { c: AdrCase }) {
+export function FollowUps({ c, readOnly = false }: { c: AdrCase; readOnly?: boolean }) {
   const list = sortFollowUps(c.followUps ?? []);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -24,9 +24,9 @@ export function FollowUps({ c }: { c: AdrCase }) {
   }
 
   return (
-    <Card title={`Follow-up (${list.length})`} action={!open && <button type="button" className="btn btn-ghost py-1.5 text-xs" onClick={() => setOpen(true)}>Add follow-up</button>}>
+    <Card title={`Follow-up (${list.length})`} action={!readOnly && !open && <button type="button" className="btn btn-ghost py-1.5 text-xs" onClick={() => setOpen(true)}>Add follow-up</button>}>
       <p className="mb-2 text-xs text-muted-foreground">Each entry is kept; earlier follow-ups are never overwritten. The case outcome above is not changed automatically.</p>
-      {open && (
+      {open && !readOnly && (
         <div className="mb-3 space-y-2 rounded-xl border bg-secondary/40 p-3">
           <div className="grid gap-2 sm:grid-cols-2">
             <div><label htmlFor="fu-date" className="label-sm">Follow-up date *</label><input id="fu-date" type="date" className="field" value={f.date} onChange={(e) => setF((p) => ({ ...p, date: e.target.value }))} /></div>

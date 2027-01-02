@@ -51,7 +51,7 @@ function Dashboard() {
             {workspace === "demo" ? "Showing fictional demo records." : "Showing cases stored in this browser."} All figures are computed from registered cases.
           </p>
         </div>
-        <Link to="/cases/new" className="btn btn-primary self-start"><FilePlus2 className="h-4 w-4" /> Register ADR</Link>
+        {workspace !== "demo" && <Link to="/cases/new" className="btn btn-primary self-start"><FilePlus2 className="h-4 w-4" /> Register ADR</Link>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -63,8 +63,7 @@ function Dashboard() {
 
       {cases.length === 0 ? (
         <Empty>
-          No cases yet. <Link to="/cases/new" className="font-semibold text-primary">Register the first ADR</Link> or switch to{" "}
-          <Link to="/workspace" className="font-semibold text-primary">Demo mode</Link>.
+          {workspace === "demo" ? "No fictional demo cases are available." : <>No cases yet. <Link to="/cases/new" className="font-semibold text-primary">Register the first ADR</Link> or switch to{" "}<Link to="/workspace" className="font-semibold text-primary">Demo mode</Link>.</>}
         </Empty>
       ) : (
         <>

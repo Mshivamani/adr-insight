@@ -1,15 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Database, FlaskConical, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { Database, FlaskConical } from "lucide-react";
 import { adrStore, useAdr, type Workspace as WorkspaceId } from "@/lib/adr/store";
 import { Card, PageHeader } from "@/components/adr/ui";
 import { cn } from "@/lib/utils";
+import { DEMO_CASE_COUNT } from "@/lib/adr/demo";
 
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
       { title: "Demo mode & data — ADR Insight" },
-      { name: "description", content: "Switch between fictional demo data and your saved database records, and reset demo records." },
+      { name: "description", content: "Switch between fictional demo data and your saved database records." },
       { property: "og:title", content: "Demo mode & data — ADR Insight" },
       { property: "og:description", content: "Manage demo and saved ADR datasets." },
       { property: "og:type", content: "website" },
@@ -32,17 +32,13 @@ function Workspace() {
     <div className="mx-auto max-w-3xl space-y-4">
       <PageHeader title="Demo mode & data storage" subtitle="Choose which dataset the app shows. The two datasets are fully separate." />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Option id="demo" icon={FlaskConical} title="Demo mode" text="26 clearly fictional records (DEMO- prefix) kept in this browser only. Resettable." />
+        <Option id="demo" icon={FlaskConical} title="Demo mode" text={`${DEMO_CASE_COUNT} clearly fictional records (DEMO- prefix), read-only and kept in this browser only.`} />
         <Option id="cloud" icon={Database} title="Saved records" text="Your real entries, saved permanently in the database. Requires sign-in." />
       </div>
       <Card title={workspace === "demo" ? "Demo dataset" : "Saved records"}>
         <p className="text-sm">{cases.length} cases in this dataset.</p>
         {workspace === "cloud" && !user && <p className="mt-2 text-sm text-muted-foreground"><Link to="/auth" className="font-semibold text-primary">Sign in</Link> to see and save your records.</p>}
-        {workspace === "demo" && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn btn-ghost" onClick={() => { if (confirm("Reset demo data to the original 26 fictional records?")) { adrStore.resetDemo(); toast.success("Demo data reset"); } }}><RotateCcw className="h-4 w-4" /> Reset demo data</button>
-          </div>
-        )}
+        {workspace === "demo" && <p className="mt-2 text-sm text-muted-foreground">Demo cases cannot be added, edited, or deleted. Switch to Saved records to work with your authorized records.</p>}
       </Card>
       <Card title="Important">
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">

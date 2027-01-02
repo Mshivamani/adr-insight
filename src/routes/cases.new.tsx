@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CaseForm } from "@/components/adr/CaseForm";
-import { PageHeader } from "@/components/adr/ui";
+import { Empty, PageHeader } from "@/components/adr/ui";
 import { useAdr } from "@/lib/adr/store";
 
 export const Route = createFileRoute("/cases/new")({
@@ -19,8 +19,8 @@ function NewCase() {
   const { ready, workspace } = useAdr();
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Register adverse drug reaction" subtitle={workspace === "demo" ? "You are in Demo mode — this case is saved to the demo dataset." : "Saved to this browser only."} />
-      {ready ? <CaseForm /> : null}
+      <PageHeader title="Register adverse drug reaction" subtitle={workspace === "demo" ? "Demo Mode is read-only." : "Saved to this browser only."} />
+      {ready ? workspace === "demo" ? <Empty>Demo Mode is read-only. Switch to Saved records to register a case.</Empty> : <CaseForm /> : null}
     </div>
   );
 }

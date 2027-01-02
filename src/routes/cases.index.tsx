@@ -65,12 +65,12 @@ function Cases() {
     <div>
       <PageHeader
         title="Case management"
-        subtitle={`${filtered.length} of ${cases.length} cases`}
+        subtitle={`${filtered.length} of ${cases.length} cases${workspace === "demo" ? " · Demo Mode is read-only" : ""}`}
         actions={
           <>
             <button className="btn btn-ghost" disabled={!filtered.length || !!busy} onClick={() => run("csv", () => exportCsv(filtered, prefix))}><Download className="h-4 w-4" /> {busy === "csv" ? "Preparing…" : "CSV"}</button>
             <button className="btn btn-ghost" disabled={!filtered.length || !!busy} onClick={() => run("xlsx", () => exportXlsx(filtered, prefix))}><Download className="h-4 w-4" /> {busy === "xlsx" ? "Preparing…" : "Excel"}</button>
-            <Link to="/cases/new" className="btn btn-primary"><FilePlus2 className="h-4 w-4" /> Register</Link>
+            {workspace !== "demo" && <Link to="/cases/new" className="btn btn-primary"><FilePlus2 className="h-4 w-4" /> Register</Link>}
           </>
         }
       />
